@@ -91,6 +91,13 @@ test('gastos, resumos e permissões por restaurante', { timeout: 180000 }, async
     assert.equal(data.count, 2); assert.equal(data.summary.totalCents, 17590); assert.equal(data.summary.paidCents, 12590); assert.equal(data.summary.pendingCents, 5000);
     assert.equal(data.summary.previousTotalCents, 10000); assert.equal(data.summary.changePercent, '75.9'); assert.equal(data.summary.averageDailyCents, 2513);
     assert.equal(data.series.length, 7); assert.equal(data.series[2].totalCents, 0); assert.equal(data.categories.length, 2);
+    const places = data.categoryMerchants as { category: string; merchant: string; totalCents: number; count: number }[];
+    assert.equal(places.reduce((sum, row) => sum + row.totalCents, 0), data.summary.totalCents);
+    for (const category of data.categories as { category: string; totalCents: number; count: number }[]) {
+      const rows = places.filter(row => row.category === category.category);
+      assert.equal(rows.reduce((sum, row) => sum + row.totalCents, 0), category.totalCents);
+      assert.equal(rows.reduce((sum, row) => sum + row.count, 0), category.count);
+    }
     const paid = await list(owner, `${period}&status=paid`); assert.equal(paid.count, 1); assert.equal(paid.summary.pendingCents, 0);
     assert.equal((await list(owner, `${period}&category=funcionarios`)).summary.totalCents, 5000);
     assert.equal((await list(owner, `${period}&q=Mercado`)).count, 2);

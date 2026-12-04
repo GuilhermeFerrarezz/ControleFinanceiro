@@ -3,7 +3,7 @@ import { resolveExpenseProducts } from './expense-product-catalog';
 import { isDeepStrictEqual } from 'node:util';
 import { validateExpenseItems } from './expense-items';
 import { averageCents, changePercent, subtractCents, sumCents } from './financial-math';
-import { expenseIngredientDaily, expenseProductDaily, expenseProducts, deleteExpensesInPeriod, expenseBounds, expenseYears, expenseCategories, expenseDaily, expenseDailyByCategory, expenseTotals, findExpense, insertExpense, insertExpenseAudit, listExpenses, updateExpense, type IExpense } from '../models/Expense';
+import { expenseIngredientDaily, expenseProductDaily, expenseProducts, deleteExpensesInPeriod, expenseBounds, expenseYears, expenseCategories, expenseCategoryMerchants, expenseDaily, expenseDailyByCategory, expenseTotals, findExpense, insertExpense, insertExpenseAudit, listExpenses, updateExpense, type IExpense } from '../models/Expense';
 import { inTransaction } from './postgres';
 import { financeComparison, financeDays } from './revenue';
 import { InputError } from './validation';
@@ -141,6 +141,7 @@ export async function expenseDashboard(actor: ExpenseActor,requested: ExpenseFil
     const pageSize=15, pages=Math.max(1,Math.ceil(totals.count/pageSize)), page=Math.min(filters.page,pages);
     const expenses = await listExpenses(actor.empresaId,filters,pageSize,(page-1)*pageSize,client);
     const categories = await expenseCategories(actor.empresaId,filters,client);
+    const categoryMerchants = await expenseCategoryMerchants(actor.empresaId,filters,client);
     const daily = await expenseDaily(actor.empresaId,filters,client);
     const isFiltered = filters.category || filters.merchant || filters.status || filters.q;
     const { expenses: allDaily, revenue } = await financeDays(actor.empresaId, filters, client, isFiltered ? undefined : daily);
@@ -154,7 +155,7 @@ export async function expenseDashboard(actor: ExpenseActor,requested: ExpenseFil
     const ingredientDaily = await expenseIngredientDaily(actor.empresaId, filters, client);
     return { ingredientDaily, productDaily, products, categoryOptions, merchantOptions, finance, filters:{...filters,page},expenses:expenses.map(row=>toRecord(row,actor)),count:totals.count,pages,pageSize,years,
       summary:{...totals,averageDailyCents:averageCents(totals.totalCents,duration),previousTotalCents:previous.totalCents,
-        changePercent:changePercent(totals.totalCents,previous.totalCents)},categories,...trend,availablePeriod };
+        changePercent:changePercent(totals.totalCents,previous.totalCents)},categories,categoryMerchants,...trend,availablePeriod };
   },true);
 }
 async function catalogFilters(empresaId: string, requested: ExpenseFilters, client: import('./postgres').Queryable) {

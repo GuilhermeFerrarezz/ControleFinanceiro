@@ -96,6 +96,14 @@ export async function expenseCategories(empresaId: string, filters: ExpenseFilte
   return (await client.query<{ category: ExpenseInput['category']; totalCents: string; count: string }>(`SELECT e.category,SUM(e.amount_cents) AS "totalCents",COUNT(*) AS count
     FROM expenses e WHERE ${clause} GROUP BY e.category ORDER BY SUM(e.amount_cents) DESC,e.category`,values)).rows.map(row=>({...row,totalCents:integer(row.totalCents),count:integer(row.count)}));
 }
+/** Totals per category and purchase place; places are grouped ignoring case and surrounding spaces. */
+export async function expenseCategoryMerchants(empresaId: string, filters: ExpenseFilters, client: Queryable) {
+  const { clause, values } = scope(empresaId,filters);
+  return (await client.query<{ category: ExpenseInput['category']; merchant: string; totalCents: string; count: string }>(`SELECT e.category,
+      mode() WITHIN GROUP (ORDER BY btrim(e.merchant)) AS merchant,SUM(e.amount_cents) AS "totalCents",COUNT(*) AS count
+    FROM expenses e WHERE ${clause} GROUP BY e.category,lower(btrim(e.merchant)) ORDER BY SUM(e.amount_cents) DESC,e.category,lower(btrim(e.merchant))`,values))
+    .rows.map(row=>({...row,totalCents:integer(row.totalCents),count:integer(row.count)}));
+}
 export async function expenseDaily(empresaId: string, filters: ExpenseFilters, client: Queryable) {
   const { clause, values } = scope(empresaId,filters);
   return (await client.query<{ date: string; totalCents: string }>(`SELECT to_char(e.date,'YYYY-MM-DD') AS date,SUM(e.amount_cents) AS "totalCents"

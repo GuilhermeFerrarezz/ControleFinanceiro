@@ -108,6 +108,8 @@ export type ExpenseDashboardData = {
   filters: ExpenseFilters; expenses: ExpenseRecord[]; count: number; pages: number; pageSize: number; years: number[];
   summary: { totalCents: number; paidCents: number; pendingCents: number; count: number; averageDailyCents: number; previousTotalCents: number; changePercent: string | null };
   categories: { category: ExpenseCategory; totalCents: number; count: number }[];
+  /** Totals per category and purchase place (merchant), for the purchase-place chart. */
+  categoryMerchants?: { category: ExpenseCategory; merchant: string; totalCents: number; count: number }[];
   seriesInterval: 'day' | 'month' | 'year';
   peakDay: {date:string;totalCents:number} | null; daysWithExpenses:number; availablePeriod:{start:string;end:string}|null;
   series: { date: string; totalCents: number }[];
