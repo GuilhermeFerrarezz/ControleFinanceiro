@@ -1,11 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addDays, daysBetween, monthPeriod, yearPeriod, selectedPeriodYear, buildExpenseSeries, newExpenseRequestId, parseMoneyInput } from '../src/lib/expense-shared';
+import { addDays, daysBetween, monthPeriod, yearPeriod, selectedPeriodYear, buildExpenseSeries, newExpenseRequestId, parseMoneyInput, maskMoneyInput, moneyInputValue } from '../src/lib/expense-shared';
 import { dateValue, expenseFilters, validateExpense } from '../src/lib/expenses';
 
 test('valores em reais são convertidos para centavos sem arredondamento binário', () => {
   for (const [value, expected] of [['0,01', 1], ['10,10', 1010], ['125,9', 12590], ['1.234,56', 123456], ['R$ 1.250,00', 125000], ['99999999,99', 9999999999]] as const) assert.equal(parseMoneyInput(value), expected);
   for (const value of ['0', '-1,00', '10,999', '12.34', '1e3', 'Infinity', '', '100000000,00', '1,234.56']) assert.equal(parseMoneyInput(value), null);
+});
+test('máscara de valor coloca a vírgula sozinha e continua aceita pela validação', () => {
+  for (const [typed, expected] of [['1', '0,01'], ['12', '0,12'], ['123', '1,23'], ['1234', '12,34'], ['123456', '1.234,56'], ['999999999999', '9.999.999.999,99'],
+    ['R$ 1.250,90', '1.250,90'], ['45,9', '4,59'], ['0', '0,00'], ['0,001', '0,01'], ['abc', ''], ['', '']] as const) assert.equal(maskMoneyInput(typed), expected, typed);
+  assert.equal(maskMoneyInput('12,3', '12,34'), '1,23'); // apagar um dígito
+  assert.equal(maskMoneyInput('0,0', '0,00'), ''); // apagar o último dígito limpa o campo
+  assert.equal(maskMoneyInput('0,000', '0,00'), '0,00');
+  for (const cents of [1, 99, 100, 12590, 123456, 9999999999]) assert.equal(parseMoneyInput(moneyInputValue(cents)), cents);
+  assert.equal(parseMoneyInput(moneyInputValue(0), true), 0);
 });
 test('datas de calendário, anos bissextos e período anterior são consistentes', () => {
   assert.equal(dateValue('2024-02-29'), '2024-02-29');

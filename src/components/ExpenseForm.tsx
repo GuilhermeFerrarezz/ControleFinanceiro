@@ -1,10 +1,9 @@
 'use client';
 import { MAX_EXPENSE_ITEMS, parseQuantity, validateExpenseItems } from '@/src/lib/expense-items';
 import { CONTENT_UNITS, ITEM_UNITS, money } from '@/src/lib/expense-shared';
-import { decimalCents } from '@/src/lib/financial-math';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, errorMessage } from '@/src/lib/api';
-import { PAYMENT_METHODS, newExpenseRequestId, parseMoneyInput, todayInSaoPaulo, type ExpenseRecord, type CategoryOption } from '@/src/lib/expense-shared';
+import { PAYMENT_METHODS, newExpenseRequestId, maskMoneyInput, moneyInputValue, parseMoneyInput, todayInSaoPaulo, type ExpenseRecord, type CategoryOption } from '@/src/lib/expense-shared';
 import type { ProductOption, MerchantOption } from '@/src/lib/catalog-shared';
 import ProductInput from './ProductInput';
 import MerchantInput from './MerchantInput';
@@ -15,8 +14,8 @@ export default function ExpenseForm({ expense, empresaId, categoryOptions, onClo
   const dialog = useRef<HTMLDialogElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const requestId = useRef<string>('');
-  const [items, setItems] = useState(() => (expense?.items || []).map(item => ({ stock: item.stock === true, productId: item.productId, name: item.name, packageQuantity: item.packageContent ? String(item.packageContent.quantity).replace('.', ',') : '', packageUnit: item.packageContent?.unit || 'kg' as typeof CONTENT_UNITS[number], quantity: String(item.quantity).replace('.', ','), unit: item.unit, amount: decimalCents(item.amountCents) })));
-  const [amount, setAmount] = useState(expense ? decimalCents(expense.amountCents) : '');
+  const [items, setItems] = useState(() => (expense?.items || []).map(item => ({ stock: item.stock === true, productId: item.productId, name: item.name, packageQuantity: item.packageContent ? String(item.packageContent.quantity).replace('.', ',') : '', packageUnit: item.packageContent?.unit || 'kg' as typeof CONTENT_UNITS[number], quantity: String(item.quantity).replace('.', ','), unit: item.unit, amount: moneyInputValue(item.amountCents) })));
+  const [amount, setAmount] = useState(expense ? moneyInputValue(expense.amountCents) : '');
   const itemTotal = items.reduce((sum, item) => sum + (parseMoneyInput(item.amount) || 0), 0);
   const total = parseMoneyInput(amount) || 0;
   function updateItem(index: number, patch: Partial<(typeof items)[number]>) { setItems(current => current.map((item, position) => position === index ? { ...item, ...patch } : item)); }
@@ -67,7 +66,7 @@ export default function ExpenseForm({ expense, empresaId, categoryOptions, onClo
       <p className={styles.dialogIntro}>Preencha o essencial. Os campos com * são obrigatórios.</p>
       <form ref={form} onSubmit={submit} className={styles.expenseForm} aria-busy={saving || merchantBusy}>
         <label className={styles.field} htmlFor="expense-description">Descrição *<input id="expense-description" name="description" placeholder="Ex.: Compra de hortifruti ou pagamento de diária" minLength={2} maxLength={120} defaultValue={expense?.description} required autoFocus disabled={saving || merchantBusy} /></label>
-        <div className={styles.formRow}><label className={styles.field} htmlFor="expense-amount">Valor (R$) *<input id="expense-amount" name="amount" inputMode="decimal" placeholder="0,00" value={amount} onChange={event => setAmount(event.target.value)} required disabled={saving || merchantBusy} autoComplete="off" maxLength={18} /></label>
+        <div className={styles.formRow}><label className={styles.field} htmlFor="expense-amount">Valor (R$) *<input id="expense-amount" name="amount" inputMode="numeric" placeholder="0,00" value={amount} onChange={event => setAmount(maskMoneyInput(event.target.value, amount))} required disabled={saving || merchantBusy} autoComplete="off" maxLength={18} /></label>
           <label className={styles.field} htmlFor="expense-date">Data do gasto *<input id="expense-date" name="date" type="date" min="2000-01-01" max="2100-12-31" defaultValue={expense?.date || todayInSaoPaulo()} required disabled={saving || merchantBusy} /></label></div>
         <section className={styles.purchaseItems} aria-label="Produtos da compra">
           <div><strong>O que você comprou?</strong><p>Opcional. Busque produtos já cadastrados, como arroz e feijão. Você também pode cadastrar novos itens. Se preferir, informe apenas o valor total acima.</p></div>
@@ -81,13 +80,13 @@ export default function ExpenseForm({ expense, empresaId, categoryOptions, onClo
               <label className={styles.field}>Quantidade por {item.unit}<input inputMode="decimal" placeholder="Ex.: 5" value={item.packageQuantity} onChange={event => updateItem(index, { packageQuantity: event.target.value })} maxLength={12} /></label>
               <label className={styles.field}>Medida do conteúdo<select value={item.packageUnit} onChange={event => updateItem(index, { packageUnit: event.target.value as typeof item.packageUnit })}>{CONTENT_UNITS.map(value => <option key={value}>{value}</option>)}</select></label>
             </div></div>}
-            <label className={styles.field}>Valor total deste produto (R$)<input inputMode="decimal" value={item.amount} onChange={event => updateItem(index, { amount: event.target.value })} placeholder="Ex.: 45,90 pelas 3 unidades" maxLength={18} required /></label>
+            <label className={styles.field}>Valor total deste produto (R$)<input inputMode="numeric" value={item.amount} onChange={event => updateItem(index, { amount: maskMoneyInput(event.target.value, item.amount) })} placeholder="Ex.: 45,90 pelas 3 unidades" maxLength={18} required /></label>
             <label className={styles.checkbox}><input type="checkbox" checked={item.stock} onChange={event => updateItem(index, { stock:event.target.checked })} />Adicionar esta quantidade ao estoque</label>
             {item.stock && <small className={styles.importHint}>Marque quando os produtos forem recebidos. O saldo será atualizado ao salvar. Informe o conteúdo de pacotes ou caixas para converter a quantidade.</small>}
             <button type="button" className={styles.textButton} onClick={() => setItems(current => current.filter((_, position) => position !== index))}>Remover produto {index + 1}</button>
           </fieldset>)}
           <button type="button" className={styles.textButton} disabled={saving || merchantBusy || items.length >= MAX_EXPENSE_ITEMS} onClick={() => setItems(current => [...current, { stock: false, productId: undefined, name: '', quantity: '1', unit: 'un', amount: '', packageQuantity: '', packageUnit: 'kg' }])}>+ Adicionar produto</button>
-          {!!items.length && <div aria-live="polite"><p>Produtos: <strong>{money(itemTotal)}</strong>{total >= itemTotal && total > 0 ? ` · Sem detalhamento: ${money(total - itemTotal)}` : total > 0 ? ' · A soma ultrapassa o valor da compra.' : ''}</p><button type="button" className={styles.textButton} disabled={saving || merchantBusy || !itemTotal || itemTotal > 9999999999} onClick={() => setAmount(decimalCents(itemTotal))}>Usar soma dos produtos como valor da compra</button></div>}
+          {!!items.length && <div aria-live="polite"><p>Produtos: <strong>{money(itemTotal)}</strong>{total >= itemTotal && total > 0 ? ` · Sem detalhamento: ${money(total - itemTotal)}` : total > 0 ? ' · A soma ultrapassa o valor da compra.' : ''}</p><button type="button" className={styles.textButton} disabled={saving || merchantBusy || !itemTotal || itemTotal > 9999999999} onClick={() => setAmount(moneyInputValue(itemTotal))}>Usar soma dos produtos como valor da compra</button></div>}
         </section>
         <label className={styles.field} htmlFor="expense-category">Categoria *<select id="expense-category" name="category" defaultValue={expense?.category || categories.find(item => !item.archived)?.id} required disabled={saving || merchantBusy}><option value="">Selecione uma categoria</option>{categories.filter(item => !item.archived || item.id === expense?.category).map(category => <option key={category.id} value={category.id}>{category.label}</option>)}</select></label>
         <MerchantInput onBusyChange={setMerchantBusy} value={merchant} onChange={setMerchant} merchants={merchants} onCreated={item => setMerchants(current => [...current.filter(existing => existing.id !== item.id), item])} empresaId={empresaId} disabled={saving || merchantBusy} />

@@ -1,11 +1,10 @@
 'use client';
-import { decimalCents } from '@/src/lib/financial-math';
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, errorMessage } from '@/src/lib/api';
 import { decodeCsv } from '@/src/lib/csv-encoding';
-import { displayDate, money, parseMoneyInput, type DailyRevenue } from '@/src/lib/expense-shared';
+import { displayDate, maskMoneyInput, money, moneyInputValue, parseMoneyInput, type DailyRevenue } from '@/src/lib/expense-shared';
 import styles from './finance.module.css';
 import { MAX_REVENUE_COUNT } from '@/src/lib/revenue-counts';
 
@@ -18,7 +17,7 @@ export default function RevenueEditor({ empresaId, today, rows, existingRows = r
   const hasLegacyMeals = existingRows.some(row => row.mealsSold != null);
   const [amount, setAmount] = useState(() => {
     const existing = existingRows.find(row => row.date === today);
-    return existing ? decimalCents(existing.totalCents) : '';
+    return existing ? moneyInputValue(existing.totalCents) : '';
   });
   const [deliveryMeals, setDeliveryMeals] = useState(() => String(existingRows.find(row => row.date === today)?.deliveryMeals ?? ''));
   const [dineInMeals, setDineInMeals] = useState(() => String(existingRows.find(row => row.date === today)?.dineInMeals ?? ''));
@@ -57,7 +56,7 @@ export default function RevenueEditor({ empresaId, today, rows, existingRows = r
     setDate(value);
     const existing = existingRows.find(row => row.date === value);
     setExpected(existing ?? null);
-    setAmount(existing ? decimalCents(existing.totalCents) : '');
+    setAmount(existing ? moneyInputValue(existing.totalCents) : '');
     setDeliveryMeals(String(existing?.deliveryMeals ?? ''));
     setDineInMeals(String(existing?.dineInMeals ?? ''));
     setOrderCount(String(existing?.orderCount ?? ''));
@@ -112,7 +111,7 @@ export default function RevenueEditor({ empresaId, today, rows, existingRows = r
       <p>Informe o faturamento, os marmitex de delivery, as refeições consumidas no restaurante e o número de pedidos. Um pedido pode conter várias refeições. Salvar novamente na mesma data atualiza os dados daquele dia.</p>
       <form className={styles.filters} onSubmit={submit}>
         <label className={styles.filterField}>Data<input type="date" min="2000-01-01" max="2100-12-31" value={date} onChange={event => chooseDate(event.target.value)} required /></label>
-        <label className={styles.filterField}>Faturamento (R$)<input ref={amountInput} inputMode="decimal" value={amount} onChange={event => setAmount(event.target.value)} placeholder="Ex.: 1.250,90" required /></label>
+        <label className={styles.filterField}>Faturamento (R$)<input ref={amountInput} inputMode="numeric" value={amount} onChange={event => setAmount(maskMoneyInput(event.target.value, amount))} placeholder="Ex.: 1.250,90" required /></label>
         <label className={styles.filterField}>Marmitex delivery<input type="number" inputMode="numeric" min="0" max={MAX_REVENUE_COUNT} step="1" value={deliveryMeals} onChange={event => setDeliveryMeals(event.target.value)} placeholder="Opcional. Ex.: 80" /></label>
         <label className={styles.filterField}>Refeições no restaurante<input type="number" inputMode="numeric" min="0" max={MAX_REVENUE_COUNT} step="1" value={dineInMeals} onChange={event => setDineInMeals(event.target.value)} placeholder="Opcional. Ex.: 40" /></label>
         <label className={styles.filterField}>Número de pedidos<input type="number" inputMode="numeric" min="0" max={MAX_REVENUE_COUNT} step="1" value={orderCount} onChange={event => setOrderCount(event.target.value)} placeholder="Opcional. Ex.: 45" /></label>

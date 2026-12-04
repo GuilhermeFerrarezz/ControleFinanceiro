@@ -55,6 +55,20 @@ export function parseMoneyInput(value: string, allowZero = false): number | null
   const cents = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
   return Number.isSafeInteger(cents) && cents >= (allowZero ? 0 : 1) && cents <= MAX_AMOUNT_CENTS ? cents : null;
 }
+/**
+ * Money mask for typing: digits fill the value from the cents, so the comma appears by itself
+ * ("1" → "0,01", "1234" → "12,34", "123456" → "1.234,56"). Pasted text such as "R$ 1.250,90" keeps its value.
+ * Erasing the last digit of "0,00" clears the field.
+ */
+export function maskMoneyInput(value: string, previous = ''): string {
+  const digits = value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 12);
+  if (!digits || (/^0+$/.test(digits) && previous === '0,00' && value.length < previous.length)) return '';
+  const padded = digits.padStart(3, '0');
+  const whole = padded.slice(0, -2).replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return `${whole},${padded.slice(-2)}`;
+}
+/** Shows stored cents in the same format as the money mask, e.g. 125090 → "1.250,90". */
+export function moneyInputValue(cents: number): string { return maskMoneyInput(String(Math.trunc(cents))); }
 export function monthPeriod(today = todayInSaoPaulo()) { return { start: `${today.slice(0, 7)}-01`, end: today }; }
 export function yearPeriod(year: number, today = todayInSaoPaulo()) {
   return { start: `${year}-01-01`, end: year === Number(today.slice(0, 4)) ? today : `${year}-12-31` };
