@@ -313,3 +313,69 @@
 .pieScope select { flex: 1 1 auto; min-width: 0; max-width: 260px; min-height: 38px; border: 1px solid #e0e5d5; border-radius: 6px; background: #fffefa; color: var(--ink); padding: 6px 10px; font-size: 13px; }
 .pieActions { display: flex; flex-wrap: wrap; column-gap: 18px; }
 .chartCard .cardHeading:has(.viewToggle) { flex-wrap: wrap; }
+
+/* Expense form: on notebook/desktop screens the dialog becomes two columns (details | products)
+   so every field fits without scrolling the page; phones keep the single-column layout. */
+.expenseRow { display: grid; grid-template-columns: minmax(0,1fr); gap: 18px; }
+.purchaseFooter { display: grid; gap: 6px; }
+@media (min-width: 900px) {
+  .expenseDialog { width: min(1240px, calc(100% - 32px)); max-height: calc(100svh - 24px); }
+  .expenseDialog .dialogInner { padding: 18px 28px 0; }
+  .expenseDialog .dialogHeading :global(.eyebrow) { font-size: 10px; }
+  .expenseDialog h2 { font-size: 28px; margin: 6px 0 2px; }
+  .expenseDialog .dialogIntro { font-size: 13px; margin: 0 0 12px; }
+  .expenseDialog .expenseForm { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); column-gap: 24px; row-gap: 12px; align-items: start;
+    grid-template-rows: auto auto auto auto 1fr auto auto;
+    grid-template-areas: "description items" "amount items" "category items" "status items" "notes items" "message message" "actions actions"; }
+  .expenseDialog .field { gap: 6px; font-size: 13px; }
+  .expenseDialog .field input, .expenseDialog .field select { min-height: 42px; padding: 8px 11px; font-size: 15px; }
+  .expenseDialog .formRow, .expenseDialog .expenseRow { gap: 14px; }
+  .expenseDialog .expenseRow { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
+  .expenseDialog .moreDetails summary { padding: 2px 0 6px; }
+  .expenseDialog .moreDetails textarea { height: 58px; min-height: 42px; padding-block: 8px; font-size: 15px; }
+  .expenseDialog .areaDescription { grid-area: description; }
+  .expenseDialog .areaAmount { grid-area: amount; }
+  .expenseDialog .areaCategory { grid-area: category; }
+  .expenseDialog .areaStatus { grid-area: status; }
+  .expenseDialog .areaNotes { grid-area: notes; }
+  /* "Continuar lançando" sits at the left of the Cancel/Save bar, sharing its row. */
+  .expenseDialog .areaAnother { grid-area: actions; justify-self: start; align-self: center; position: sticky; bottom: 24px; z-index: 3; margin-top: 2px; }
+  .expenseDialog .areaMessage { grid-area: message; }
+  .expenseDialog .areaActions { grid-area: actions; position: sticky; bottom: 0; z-index: 2; background: #fffefa; padding-block: 10px 14px; margin-top: 0; }
+  /* The products panel takes the height of the details column and scrolls inside itself. */
+  .expenseDialog .areaItems { grid-area: items; align-self: stretch; contain: size; overflow: auto; overscroll-behavior: contain;
+    display: flex; flex-direction: column; gap: 12px; padding: 14px 14px 0; background: #fbfcf7; }
+  .expenseDialog .areaItems p { font-size: 13px; line-height: 1.5; margin: 4px 0 0; }
+  /* Each product: name on top, then quantity | unit | value, then stock checkbox and remove on one line. */
+  .expenseDialog .purchaseItem { grid-template-columns: minmax(0,1fr) minmax(0,.8fr) minmax(0,1.25fr); grid-auto-flow: row dense; gap: 10px 12px; align-items: end; padding: 12px 14px; background: #fffefa; }
+  .expenseDialog .purchaseItem > .merchantField, .expenseDialog .itemPackaging, .expenseDialog .itemStockHint { grid-column: 1 / -1; }
+  .expenseDialog .itemMeasure { display: contents; }
+  .expenseDialog .itemAmount { grid-column: 3; grid-row: 2; }
+  .expenseDialog .itemStock { grid-column: 1 / span 2; align-self: center; }
+  .expenseDialog .itemRemove { grid-column: 3; justify-self: end; align-self: center; min-height: 32px; padding-block: 4px; }
+  .expenseDialog .purchaseItem .merchantField .importHint { font-size: 11px; }
+  .expenseDialog .purchaseFooter { position: sticky; bottom: 0; background: #fbfcf7; padding: 4px 0 8px; border-top: 1px solid #e8ecdf; }
+  .expenseDialog .purchaseItem ~ .purchaseFooter { margin-top: auto; }
+  .expenseDialog .purchaseFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 14px; padding-block: 2px 4px; }
+  .expenseDialog .purchaseFooter > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 12px; margin-left: auto; }
+  .expenseDialog .purchaseFooter p { margin: 0; }
+  .expenseDialog .purchaseFooter .textButton { min-height: 34px; padding-block: 4px; }
+}
+@media (min-width: 900px) and (max-height: 700px) {
+  .expenseDialog { max-height: calc(100svh - 16px); }
+  .expenseDialog .dialogInner { padding-top: 10px; }
+  .expenseDialog h2 { font-size: 24px; margin: 4px 0 0; }
+  .expenseDialog .dialogIntro { margin-bottom: 8px; }
+  .expenseDialog .expenseForm { row-gap: 8px; }
+  .expenseDialog .field input, .expenseDialog .field select { min-height: 38px; padding-block: 6px; }
+  .expenseDialog .moreDetails textarea { height: 42px; }
+  .expenseDialog .areaActions { padding-block: 6px 10px; }
+  .expenseDialog .areaActions button { min-height: 44px; }
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  /* Narrower dialogs: quantity | unit on one line, product value on its own line. */
+  .expenseDialog .purchaseItem { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .expenseDialog .itemAmount { grid-column: 1 / -1; grid-row: auto; }
+  .expenseDialog .itemStock { grid-column: 1; }
+  .expenseDialog .itemRemove { grid-column: 2; }
+}
