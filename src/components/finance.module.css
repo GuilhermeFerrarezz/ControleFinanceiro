@@ -124,8 +124,8 @@
   .expenseTable td:first-child { grid-column: 1 / -1; }
   .expenseTable td::before { content: attr(data-label); display: block; margin-bottom: 6px; font-size: 11px; font-weight: 400; color: #859176; }
   .expenseTable td:first-child::before { display: none; }
-  .expenseTable td:nth-child(6) { grid-column: 1 / -1; }
-  .expenseTable td:nth-child(6)::before { display: none; }
+  .expenseTable td[data-label='Ações'] { grid-column: 1 / -1; }
+  .expenseTable td[data-label='Ações']::before { display: none; }
   .rowActions { justify-content: flex-start; border-top: 1px solid #eef0e5; padding-top: 8px; }
   .rowActions button { min-height: 44px; min-width: 44px; }
   .expenseTable td > small { font-size: 12px; }
