@@ -2,7 +2,7 @@ import { aggregateIngredientItems, excelPrice, excelQuantity, ingredientPrice, n
 import { excelMoney, subtractCents, sumCents } from './financial-math';
 import ExcelJS from 'exceljs';
 import { CSV_HEADERS } from './expense-csv';
-import { categoryInfo,displayDate,EXPENSE_CATEGORIES,PAYMENT_METHODS,type CategoryOption,type ExpenseFilters,type DailyRevenue } from './expense-shared';
+import { categoryInfo,displayDate,EXPENSE_CATEGORIES,PAYMENT_METHODS,paymentFilterLabel,type CategoryOption,type ExpenseFilters,type DailyRevenue } from './expense-shared';
 import type { IExpense } from '../models/Expense';
 import { InputError } from './validation';
 export async function expenseWorkbook(rows:IExpense[],filters:ExpenseFilters,restaurant:string,categories:readonly CategoryOption[]=EXPENSE_CATEGORIES, financial?:{expenses:DailyRevenue[];revenue:DailyRevenue[]}) {
@@ -76,6 +76,7 @@ export async function expenseWorkbook(rows:IExpense[],filters:ExpenseFilters,res
     summary.addRow(['Resultado', 'Inclui todos os gastos do período. Pode ser parcial se faltar faturamento.']);
   }
   summary.addRow(['Local', filters.merchant || 'Todos']);
+  summary.addRow(['Forma de pagamento', paymentFilterLabel(filters.paymentMethod)]);
   summary.addRow(['Precisão', 'Valores com mais de 15 algarismos em centavos são exportados como texto para preservar os centavos.']);
   return new Uint8Array(await book.xlsx.writeBuffer());
 }

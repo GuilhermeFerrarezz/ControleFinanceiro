@@ -1,11 +1,13 @@
 'use client';
 
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { selectedPeriodYear, yearPeriod } from '@/src/lib/expense-shared';
+import PeriodShortcuts, { type Period } from './PeriodShortcuts';
 import styles from './finance.module.css';
 
-export default function DateRangeFields({ start, end, years, today }: {
-  start: string; end: string; years: number[]; today: string;
+export default function DateRangeFields({ start, end, years, today, available }: {
+  start: string; end: string; years: number[]; today: string; available: Period | null;
 }) {
   const [period, setPeriod] = useState({ start, end });
   const [selectedYear, setSelectedYear] = useState(selectedPeriodYear({ start, end }, today));
@@ -14,6 +16,11 @@ export default function DateRangeFields({ start, end, years, today }: {
   ])).sort((a, b) => b - a);
 
   return <>
+    <PeriodShortcuts available={available} onSelect={(selected, button) => {
+      // The date inputs must hold the new period before the form reads them.
+      flushSync(() => { setPeriod(selected); setSelectedYear(''); });
+      button.form?.requestSubmit();
+    }} />
     <h3 className={styles.filterGroupTitle}>Datas e ano</h3>
     <label className={styles.filterField}>Ano
       <select value={selectedYear} onChange={event => {

@@ -100,6 +100,11 @@ test('gastos, resumos e permissões por restaurante', { timeout: 180000 }, async
     }
     const paid = await list(owner, `${period}&status=paid`); assert.equal(paid.count, 1); assert.equal(paid.summary.pendingCents, 0);
     assert.equal((await list(owner, `${period}&category=funcionarios`)).summary.totalCents, 5000);
+    const pix = await list(owner, `${period}&paymentMethod=pix`);
+    assert.equal(pix.count, 2); assert.equal(pix.filters.paymentMethod, 'pix');
+    assert.equal((await list(owner, `${period}&paymentMethod=boleto`)).count, 0);
+    assert.equal((await list(owner, `${period}&paymentMethod=pix&status=pending`)).summary.totalCents, 5000);
+    assert.equal((await api(`/expenses?${period}&paymentMethod=cheque`, owner)).status, 400);
     assert.equal((await list(owner, `${period}&q=Mercado`)).count, 2);
     assert.equal((await list(owner, `${period}&q=%25`)).count, 0);
     assert.equal((await api('/expenses?start=2026-10-30&end=2026-10-01', owner)).status, 400);
@@ -166,6 +171,10 @@ test('gastos, resumos e permissões por restaurante', { timeout: 180000 }, async
     assert.equal(filtered.finance.expenseCents, 17590);
     assert.equal(filtered.finance.revenueCents, 20000);
     assert.equal(filtered.finance.profitCents, 2410);
+    const byPayment = await list(owner, `${period}&paymentMethod=boleto`);
+    assert.equal(byPayment.summary.totalCents, 0);
+    assert.equal(byPayment.finance.expenseCents, 17590);
+    assert.equal(byPayment.finance.profitCents, 2410);
     assert.equal(filtered.finance.series[1].revenueCents, 0);
     assert.equal(filtered.finance.series[1].profitCents, -5000);
     assert.equal(filtered.finance.series[2].profitCents, null);

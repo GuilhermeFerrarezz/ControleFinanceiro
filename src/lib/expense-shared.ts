@@ -23,6 +23,7 @@ export const PAYMENT_METHODS = [
   { id: 'boleto', label: 'Boleto' },
 ] as const;
 export type PaymentMethod = typeof PAYMENT_METHODS[number]['id'];
+export const paymentFilterLabel = (id?: string) => PAYMENT_METHODS.find(method => method.id === id)?.label ?? 'Todas';
 export type ExpenseStatus = 'paid' | 'pending';
 export const MAX_AMOUNT_CENTS = 9_999_999_999;
 export const money = formatMoney;
@@ -111,7 +112,7 @@ export type ExpenseItem = { stock?: boolean; packageContent?: PackageContent; pr
 export type ProductTotal = ExpenseItem & { purchases: number; quantityText?: string; averagePriceCents?: string; recentPrices?: IngredientPrice[] };
 export type ExpenseInput = { items?: ExpenseItem[]; description: string; amountCents: number; date: string; category: ExpenseCategory; merchant: string; status: ExpenseStatus; paymentMethod: PaymentMethod; notes: string };
 export type ExpenseRecord = ExpenseInput & { id: string; createdBy: string; authorName: string; version: number; createdAt: string; canManage: boolean; isDemo: boolean };
-export type ExpenseFilters = { start: string; end: string; category: string; merchant?: string; status: string; q: string; page: number };
+export type ExpenseFilters = { start: string; end: string; category: string; merchant?: string; status: string; paymentMethod?: string; q: string; page: number };
 export type ExpenseDashboardData = {
   products?: ProductTotal[];
   ingredientDaily?: IngredientDay[];

@@ -40,7 +40,7 @@ dados sintéticos; não reconcilia os lançamentos reais com extratos ou documen
 - Resultado = faturamento informado − todos os gastos ativos do restaurante.
   Inclui gastos pagos e a pagar; representa resultado por data do gasto,
   não fluxo de caixa nem uma apuração contábil com impostos inferidos.
-- Os filtros de categoria, local, situação e busca filtram os gastos, mas
+- Os filtros de categoria, local, situação, forma de pagamento e busca filtram os gastos, mas
   não alteram a base de todos os gastos usada para o resultado do restaurante.
 - Faturamento registrado como zero é diferente de faturamento não informado.
   Sem faturamento informado, o resultado daquele dia é `null`.

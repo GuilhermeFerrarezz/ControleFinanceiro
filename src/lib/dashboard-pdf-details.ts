@@ -1,6 +1,6 @@
 import type PDFKit from 'pdfkit';
 import { formatPercent, ratioPercent, subtractCents, sumCents } from './financial-math';
-import { categoryInfo, displayDate, money, PAYMENT_METHODS, trendPeriodLabel, type ExpenseDashboardData } from './expense-shared';
+import { categoryInfo, displayDate, money, PAYMENT_METHODS, paymentFilterLabel, trendPeriodLabel, type ExpenseDashboardData } from './expense-shared';
 import { displayPrice, displayQuantity, ingredientPrice, ingredientPriceSeries, priceChange } from './ingredient-analysis';
 import { PRODUCT_COLORS, productSpending, productTrend } from './product-analysis';
 import { moneyAxisLabel, moneyChartScale } from './chart-scale';
@@ -19,6 +19,7 @@ export function appendDashboardDetails(doc: PDFKit.PDFDocument, data: ExpenseDas
   };
   const filterText = [data.filters.category ? categoryInfo(data.filters.category, data.categoryOptions).label : 'Todas as categorias',
     `Local: ${data.filters.merchant || 'Todos'}`, data.filters.status === 'paid' ? 'Pagos' : data.filters.status === 'pending' ? 'A pagar' : 'Todas as situações',
+    `Pagamento: ${paymentFilterLabel(data.filters.paymentMethod)}`,
     ...(data.filters.q ? [`Busca: ${data.filters.q}`] : [])].join(' | ');
   function newPage(title: string, subtitle: string) {
     doc.addPage(); doc.rect(0, 0, 842, 595).fill(paper);

@@ -12,7 +12,7 @@ import Header from '@/src/components/cabecalho/page';
 import MonthFilter from '@/src/components/MonthFilter';
 import PeriodFilters from '@/src/components/PeriodFilters';
 import DateRangeFields from '@/src/components/DateRangeFields';
-import { expenseYears } from '@/src/models/Expense';
+import { expenseBounds, expenseYears } from '@/src/models/Expense';
 import { db } from '@/src/lib/db';
 import FinanceNav from '@/src/components/FinanceNav';
 import RevenueEditor from '@/src/components/RevenueEditor';
@@ -57,6 +57,7 @@ export default async function RevenuePage({ searchParams }: {
   const visibleRows = rows.slice(Math.max(0, rows.length - page * pageSize), rows.length - (page - 1) * pageSize);
   const dates = new URLSearchParams({ start: period.start, end: period.end });
   const years = await expenseYears(user.empresaId, db);
+  const available = await expenseBounds(user.empresaId, db);
 
   return <>
     <Header nome={user.empresaNome || 'Meu restaurante'} user={user} />
@@ -70,7 +71,7 @@ export default async function RevenuePage({ searchParams }: {
       <PeriodFilters start={period.start} end={period.end} advancedLabel="Datas personalizadas"
         primary={<MonthFilter action={path} start={period.start} />}>
         <form key={period.start + period.end} method="get" action={path} className={styles.filters}>
-          <DateRangeFields start={period.start} end={period.end} years={years} today={todayInSaoPaulo()} />
+          <DateRangeFields start={period.start} end={period.end} years={years} today={todayInSaoPaulo()} available={available} />
           <button type="submit" className="button">Aplicar período</button>
         </form>
       </PeriodFilters>

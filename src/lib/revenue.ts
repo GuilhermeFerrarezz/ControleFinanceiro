@@ -67,7 +67,7 @@ export async function financeDays(empresaId: string, period: ExpenseFilters, cli
   unfilteredDaily?: DailyRevenue[]) {
   // Profit compares revenue with all costs, regardless of the expense-only filters.
   const expenses = unfilteredDaily ?? await expenseDaily(empresaId,
-    { ...period, category: '', merchant: '', status: '', q: '' }, client);
+    { ...period, category: '', merchant: '', status: '', paymentMethod: '', q: '' }, client);
   const revenue = await listRevenue(empresaId, period, client);
   return { expenses, revenue };
 }

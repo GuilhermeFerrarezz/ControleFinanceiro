@@ -70,6 +70,7 @@ function scope(empresaId: string, filters: ExpenseFilters) {
     conditions.push(`LOWER(e.merchant)=LOWER($${values.length})`);
   }
   if (filters.status) { values.push(filters.status); conditions.push(`e.status=$${values.length}`); }
+  if (filters.paymentMethod) { values.push(filters.paymentMethod); conditions.push(`e.payment_method=$${values.length}`); }
   if (filters.q) {
     values.push(`%${filters.q.replace(/[\\%_]/g, '\\$&')}%`);
     conditions.push(`(e.description ILIKE $${values.length} ESCAPE E'\\\\' OR e.merchant ILIKE $${values.length} ESCAPE E'\\\\' OR EXISTS (SELECT 1 FROM jsonb_array_elements(e.items) item LEFT JOIN restaurant_catalog product ON product.empresa_id=e.empresa_id AND product.kind='product' AND product.id::text=item->>'productId' WHERE coalesce(product.name,item->>'name') ILIKE $${values.length} ESCAPE E'\\\\'))`);

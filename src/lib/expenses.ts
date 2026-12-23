@@ -70,13 +70,15 @@ export function expenseFilters(params = new URLSearchParams()): ExpenseFilters {
   if (start > end) throw new InputError('A data inicial deve ser anterior ou igual à data final.');
   const category = params.get('category') || '';
   const status = params.get('status') || '';
+  const paymentMethod = params.get('paymentMethod') || '';
   const merchant = text(params.get('merchant') ?? undefined, 'Local', 120);
   const q = (params.get('q') || '').trim();
   const page = Number(params.get('page') || 1);
   if (category && !validCategoryKey(category)) throw new InputError('Categoria de filtro inválida.');
   if (status && !['paid', 'pending'].includes(status)) throw new InputError('Situação de filtro inválida.');
+  if (paymentMethod && !PAYMENT_METHODS.some(method => method.id === paymentMethod)) throw new InputError('Forma de pagamento de filtro inválida.');
   if (q.includes('\0') || q.length > 120 || !Number.isSafeInteger(page) || page < 1 || page > 100000) throw new InputError('Filtros inválidos.');
-  return { start, end, category, merchant, status, q, page };
+  return { start, end, category, merchant, status, paymentMethod, q, page };
 }
 const inputSnapshot = (expense: IExpense) => Object.fromEntries(['description','amountCents','date','category','merchant','status','paymentMethod','notes','items','version','deletedAt'].map(field => [field, expense[field as keyof IExpense]]));
 export async function createExpense(actor: ExpenseActor, input: ExpenseInput, requestId: string) {
@@ -143,7 +145,7 @@ export async function expenseDashboard(actor: ExpenseActor,requested: ExpenseFil
     const categories = await expenseCategories(actor.empresaId,filters,client);
     const categoryMerchants = await expenseCategoryMerchants(actor.empresaId,filters,client);
     const daily = await expenseDaily(actor.empresaId,filters,client);
-    const isFiltered = filters.category || filters.merchant || filters.status || filters.q;
+    const isFiltered = filters.category || filters.merchant || filters.status || filters.paymentMethod || filters.q;
     const { expenses: allDaily, revenue } = await financeDays(actor.empresaId, filters, client, isFiltered ? undefined : daily);
     const finance = financeComparison(allDaily, revenue, filters);
     const duration=daysBetween(filters.start,filters.end), previousEnd=addDays(filters.start,-1);

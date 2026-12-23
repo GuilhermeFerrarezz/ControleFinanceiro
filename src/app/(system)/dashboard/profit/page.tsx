@@ -11,7 +11,7 @@ import FinanceComparisonChart from '@/src/components/FinanceComparisonChart';
 import MonthFilter from '@/src/components/MonthFilter';
 import PeriodFilters from '@/src/components/PeriodFilters';
 import DateRangeFields from '@/src/components/DateRangeFields';
-import { expenseYears } from '@/src/models/Expense';
+import { expenseBounds, expenseYears } from '@/src/models/Expense';
 import { db } from '@/src/lib/db';
 import FinanceNav from '@/src/components/FinanceNav';
 import styles from '@/src/components/finance.module.css';
@@ -48,6 +48,7 @@ export default async function ProfitPage({ searchParams }: {
   }, true);
 
   const years = await expenseYears(user.empresaId, db);
+  const available = await expenseBounds(user.empresaId, db);
 
   return <>
     <Header nome={user.empresaNome || 'Meu restaurante'} user={user} />
@@ -61,7 +62,7 @@ export default async function ProfitPage({ searchParams }: {
       <PeriodFilters start={period.start} end={period.end} advancedLabel="Datas personalizadas"
         primary={<MonthFilter action={path} start={period.start} />}>
         <form key={period.start + period.end} method="get" action={path} className={styles.filters}>
-          <DateRangeFields start={period.start} end={period.end} years={years} today={todayInSaoPaulo()} />
+          <DateRangeFields start={period.start} end={period.end} years={years} today={todayInSaoPaulo()} available={available} />
           <button type="submit" className="button">Aplicar período</button>
         </form>
       </PeriodFilters>

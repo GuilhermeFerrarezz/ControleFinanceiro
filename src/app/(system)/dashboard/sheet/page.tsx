@@ -11,7 +11,7 @@ import ExpenseSheetTable from '@/src/components/ExpenseSheetTable';
 import MonthFilter from '@/src/components/MonthFilter';
 import PeriodFilters from '@/src/components/PeriodFilters';
 import DateRangeFields from '@/src/components/DateRangeFields';
-import { expenseYears } from '@/src/models/Expense';
+import { expenseBounds, expenseYears } from '@/src/models/Expense';
 import { db } from '@/src/lib/db';
 import FinanceNav from '@/src/components/FinanceNav';
 import styles from '@/src/components/finance.module.css';
@@ -19,7 +19,7 @@ import RestaurantSwitcher from '../RestaurantSwitcher';
 
 export const metadata = { title: 'Planilha de gastos | Saldo da Casa' };
 const path = '/dashboard/sheet';
-const filterKeys = ['category', 'merchant', 'status', 'q'] as const;
+const filterKeys = ['category', 'merchant', 'status', 'paymentMethod', 'q'] as const;
 const sortOptions = [
   { value: 'manual', label: 'Ordem personalizada' },
   { value: 'name-asc', label: 'Nome (A–Z)' },
@@ -78,6 +78,7 @@ export default async function ExpenseSheetPage({ searchParams }: {
   }
 
   const years = await expenseYears(user.empresaId, db);
+  const available = await expenseBounds(user.empresaId, db);
 
   return <>
     <Header nome={user.empresaNome || 'Meu restaurante'} user={user} />
@@ -94,7 +95,7 @@ export default async function ExpenseSheetPage({ searchParams }: {
           {filterKeys.map(key => filters[key] && <input key={key} type="hidden" name={key} value={filters[key]} />)}
         </MonthFilter>}>
         <form key={pageHref(1)} action={path} method="get" className={styles.filters}>
-          <DateRangeFields start={filters.start} end={filters.end} years={years} today={todayInSaoPaulo()} />
+          <DateRangeFields start={filters.start} end={filters.end} years={years} today={todayInSaoPaulo()} available={available} />
           <h3 className={styles.filterGroupTitle}>Refinar lançamentos</h3>
           <label className={styles.filterField}>Categoria<select name="category" defaultValue={filters.category}>
             <option value="">Todas as categorias</option>
@@ -103,6 +104,10 @@ export default async function ExpenseSheetPage({ searchParams }: {
           <label className={styles.filterField}>Local<select name="merchant" defaultValue={filters.merchant}>
             <option value="">Todos os locais</option>
             {merchantOptions.map(item => <option key={item.id} value={item.name}>{item.name}</option>)}
+          </select></label>
+          <label className={styles.filterField}>Forma de pagamento<select name="paymentMethod" defaultValue={filters.paymentMethod}>
+            <option value="">Todas as formas</option>
+            {PAYMENT_METHODS.map(method => <option key={method.id} value={method.id}>{method.label}</option>)}
           </select></label>
           {(['status', 'q'] as const).map(key => filters[key] && <input key={key} type="hidden" name={key} value={filters[key]} />)}
           <label className={styles.filterField}>Ordenar categorias<select name="sort" defaultValue={order}>

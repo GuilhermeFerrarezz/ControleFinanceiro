@@ -1,7 +1,7 @@
 import { excelMoney, sumCents } from './financial-math';
 import ExcelJS from 'exceljs';
 import type { expenseSheet } from './expenses';
-import { displayDate } from './expense-shared';
+import { displayDate, paymentFilterLabel } from './expense-shared';
 
 export async function expenseSheetWorkbook(data: Awaited<ReturnType<typeof expenseSheet>>, restaurant: string) {
   const { columns, rows, totalCents, finance, filters } = data;
@@ -51,13 +51,14 @@ export async function expenseSheetWorkbook(data: Awaited<ReturnType<typeof expen
     ['Categoria', filters.category ? columns.find(item => item.id === filters.category)?.label : 'Todas'],
     ['Local', filters.merchant || 'Todos'],
     ['Situação', filters.status === 'paid' ? 'Pagos' : filters.status === 'pending' ? 'A pagar' : 'Todas'],
+    ['Forma de pagamento', paymentFilterLabel(filters.paymentMethod)],
     ['Busca', filters.q || 'Sem busca'],
     ['Faturamento informado', `${finance.recordedDays} de ${finance.periodDays} dias`],
     ['Precisão', 'Valores com mais de 15 algarismos em centavos são exportados como texto para preservar os centavos.'],
     ['Resultado', 'Compara o faturamento informado com todos os gastos do restaurante. Pode ser parcial se faltar faturamento.'],
   ]);
   summary.getRow(1).font = { bold: true, color: { argb: 'FF254E3B' } };
-  summary.getRow(9).height = 34;
+  summary.getRow(10).height = 34;
   summary.getRow(9).alignment = { wrapText: true, vertical: 'middle' };
   return new Uint8Array(await book.xlsx.writeBuffer());
 }
