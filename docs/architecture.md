@@ -133,6 +133,12 @@ Banco, envio de e-mail e identidade administrativa têm marcadores `server-only`
 Consulte a revisão atual em [Auditoria AppSec](security-appsec-review-2026-11-18.md). Revisões datadas anteriores registram o estado observado naquela ocasião.
 
 
+## Listas de compras
+
+A aba **Listas** (`/dashboard/shopping`) organiza compras por local. `shopping_lists` guarda restaurante, local do cadastro, nome opcional, autor e conclusão; `shopping_list_items` guarda um registro por produto, com quantidade, unidade, observação e quem marcou. Um registro por item evita que marcações simultâneas se sobrescrevam. As chaves compostas com `empresa_id` impedem referências a locais ou produtos de outro restaurante.
+
+As listas são apenas planejamento: não há chave, gatilho ou escrita ligando-as a `expenses` ou ao estoque. Toda a equipe cria, altera, marca e conclui listas; só o dono ou o autor as exclui. Os comandos passam por `/api/v1/shopping-lists`, com vínculo revalidado e bloqueio da lista na mesma transação. As tabelas exigem `npm run db:migrate` antes de publicar esta versão, inclusive porque a exclusão de restaurantes também as limpa.
+
 ## Exclusão administrativa de restaurantes
 
 A administração da plataforma também permite excluir restaurantes previamente desativados. A ação `delete-restaurant` em `/api/v1/platform-admin` exige nome exato, senha, estado atual e autoridade administrativa revalidada sob bloqueio. A transação remove os dados vinculados e as sessões daquele contexto, preserva identidades e outros restaurantes e registra `restaurant_deleted` em `platform_audit`. A limpeza de estoque respeita a ordem das chaves estrangeiras restritivas antes de apagar o catálogo. Falha em qualquer etapa desfaz a exclusão inteira. Consulte [Administração](platform-admin.md).

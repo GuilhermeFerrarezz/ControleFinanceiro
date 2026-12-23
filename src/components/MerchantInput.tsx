@@ -4,9 +4,9 @@ import { api, errorMessage } from '@/src/lib/api';
 import { normalizeCatalogName, type MerchantOption } from '@/src/lib/catalog-shared';
 import styles from './finance.module.css';
 
-export default function MerchantInput({ value, onChange, merchants, onCreated, onBusyChange, empresaId, disabled, kind = 'merchant', name = 'merchant' }: {
+export default function MerchantInput({ value, onChange, merchants, onCreated, onBusyChange, empresaId, disabled, kind = 'merchant', name = 'merchant', hint = 'Selecione uma sugestão ou mantenha o texto digitado. Cadastrar o local é opcional.' }: {
   value: string; onChange: (value: string) => void; merchants: MerchantOption[];
-  onCreated: (merchant: MerchantOption) => void; onBusyChange: (busy: boolean) => void; empresaId: string; disabled: boolean; kind?: 'merchant' | 'storage'; name?: string;
+  onCreated: (merchant: MerchantOption) => void; onBusyChange: (busy: boolean) => void; empresaId: string; disabled: boolean; kind?: 'merchant' | 'storage'; name?: string; hint?: string;
 }) {
   const id = useId();
   const storage = kind === 'storage';
@@ -50,7 +50,7 @@ export default function MerchantInput({ value, onChange, merchants, onCreated, o
       {matches.map((item, index) => <li key={item.id} id={`${id}-option-${index}`} role="option" aria-selected={active === index} onMouseDown={event => event.preventDefault()} onClick={() => void select(index)}>{item.name}</li>)}
       {canCreate && <li id={`${id}-option-${matches.length}`} role="option" aria-selected={active === matches.length} onMouseDown={event => event.preventDefault()} onClick={() => void select(matches.length)}>+ Cadastrar “{value.trim()}”</li>}
     </ul>
-    <small id={`${id}-hint`} className={styles.importHint}>Selecione uma sugestão ou mantenha o texto digitado. Cadastrar o local é opcional.</small>
+    <small id={`${id}-hint`} className={styles.importHint}>{hint}</small>
     {(busy || (message && value)) && <p className={styles.importHint} role="status">{busy ? 'Cadastrando local...' : message}</p>}
   </div>;
 }

@@ -4,9 +4,9 @@ import { api, errorMessage } from '@/src/lib/api';
 import { normalizeCatalogName, type ProductOption } from '@/src/lib/catalog-shared';
 import styles from './finance.module.css';
 
-export default function ProductInput({ value, onChange, products, onCreated, onBusyChange, empresaId, disabled, unit }: {
+export default function ProductInput({ value, onChange, products, onCreated, onBusyChange, empresaId, disabled, unit, openOnFocus = true }: {
   value: string; onChange: (value: string, product?: ProductOption) => void; products: ProductOption[]; unit: ProductOption['defaultUnit'];
-  onCreated: (product: ProductOption) => void; onBusyChange: (busy: boolean) => void; empresaId: string; disabled: boolean;
+  onCreated: (product: ProductOption) => void; onBusyChange: (busy: boolean) => void; empresaId: string; disabled: boolean; openOnFocus?: boolean;
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -43,7 +43,7 @@ export default function ProductInput({ value, onChange, products, onCreated, onB
     <label className={styles.field} htmlFor={id}>Produto
       <input id={id} required role="combobox" aria-autocomplete="list" aria-expanded={expanded} aria-controls={`${id}-suggestions`} aria-activedescendant={expanded && active >= 0 ? `${id}-option-${active}` : undefined}
         aria-describedby={`${id}-hint`} autoComplete="off" placeholder="Digite para buscar ou cadastrar um produto" value={value} maxLength={120} disabled={disabled || busy}
-        onFocus={() => setOpen(true)} onChange={event => { onChange(event.target.value); setOpen(true); setActive(-1); setMessage(''); }} onKeyDown={keyDown} />
+        onFocus={() => { if (openOnFocus) setOpen(true); }} onChange={event => { onChange(event.target.value); setOpen(true); setActive(-1); setMessage(''); }} onKeyDown={keyDown} />
     </label>
     <ul id={`${id}-suggestions`} role="listbox" aria-label="Produtos cadastrados" className={styles.merchantSuggestions} hidden={!expanded}>
       {matches.map((item, index) => <li key={item.id} id={`${id}-option-${index}`} role="option" aria-selected={active === index} onMouseDown={event => event.preventDefault()} onClick={() => void select(index)}>{item.name}</li>)}

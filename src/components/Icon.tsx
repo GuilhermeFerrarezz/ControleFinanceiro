@@ -12,6 +12,7 @@ const paths = {
   eye: 'M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6',
   mail: 'M3 5h18v14H3V5Zm0 1 9 7 9-7', close: 'm6 6 12 12M6 18 18 6',
   plus: 'M12 4v16M4 12h16', logout: 'M9 3H4v18h5m5-14 5 5-5 5m-6-5h13',
+  cart: 'M3 4h2l2.4 11h10.4L20 8H6m3 12h.01M17 20h.01',
   receipt: 'M5 3h14v19l-3-2-4 2-4-2-3 2V3Zm4 5h6m-6 4h6m-6 4h3',
 };
 export default function Icon({ name, size = 22, style }: { name: keyof typeof paths; size?: number; style?: CSSProperties }) {

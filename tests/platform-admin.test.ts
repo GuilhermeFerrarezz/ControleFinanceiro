@@ -293,11 +293,15 @@ test('admin exclusivo, cotas concorrentes e suspensão reversível', {timeout:18
       await query(storage,"INSERT INTO restaurant_catalog(id,empresa_id,kind,name,normalized_name) VALUES ($1,$2,'product','Arroz','arroz')",[product,restaurant]);
       await query(storage,"INSERT INTO inventory_products(empresa_id,product_id,unit) VALUES ($1,$2,'kg')",[restaurant,product]);
       await query(storage,"INSERT INTO inventory_movements(empresa_id,product_id,actor_id,request_id,quantity,date,source) VALUES ($1,$2,$3,$4,1,'2026-11-18','opening')",[restaurant,product,owner,randomUUID()]);
+      const merchant=randomUUID();const shoppingList=randomUUID();
+      await query(storage,"INSERT INTO restaurant_catalog(id,empresa_id,kind,name,normalized_name) VALUES ($1,$2,'merchant','Mercado','mercado')",[merchant,restaurant]);
+      await query(storage,'INSERT INTO shopping_lists(id,empresa_id,merchant_id,created_by) VALUES ($1,$2,$3,$4)',[shoppingList,restaurant,merchant,owner]);
+      await query(storage,"INSERT INTO shopping_list_items(empresa_id,list_id,product_id,quantity,unit) VALUES ($1,$2,$3,2,'kg')",[restaurant,shoppingList,product]);
       await query(storage,"INSERT INTO restaurant_invitations(empresa_id,invited_by,email,token_hash,expires_at) VALUES ($1,$2,'future-delete@platform.example',$3,clock_timestamp()+interval '1 day')",[restaurant,owner,createHash('sha256').update(randomUUID()).digest('hex')]);
     }
     const rawOther=randomBytes(32).toString('base64url');const staleTarget=randomBytes(32).toString('base64url');
     for(const [token,restaurant] of [[rawOther,other],[staleTarget,target]]) await query(storage,"INSERT INTO refresh_tokens(token,user_id,empresa_id,expires_at) VALUES ($1,$2,$3,clock_timestamp()+interval '1 day')",[createHash('sha256').update(token).digest('hex'),owner,restaurant]);
-    const tables=['expenses','expense_audit','daily_revenue','restaurant_catalog','inventory_products','inventory_movements','restaurant_invitations','restaurant_members','refresh_tokens'];
+    const tables=['expenses','expense_audit','daily_revenue','restaurant_catalog','inventory_products','inventory_movements','shopping_lists','shopping_list_items','restaurant_invitations','restaurant_members','refresh_tokens'];
     const otherBefore=await Promise.all(tables.map(table=>query(storage,`SELECT * FROM ${table} WHERE empresa_id=$1 ORDER BY 1`,[other])));
     const usersBefore=await query(storage,'SELECT id,nome,email,ativo,senha FROM usuarios ORDER BY id');
     const before=await overview();const body={action:'delete-restaurant',id:target,name,confirmation:name,expectedActive:false};

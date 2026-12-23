@@ -109,6 +109,58 @@ test('gastos, resumos e permissões por restaurante', { timeout: 180000 }, async
     assert.equal((await list(owner, `${period}&q=%25`)).count, 0);
     assert.equal((await api('/expenses?start=2026-10-30&end=2026-10-01', owner)).status, 400);
   });
+  await t.test('listas de compras são compartilhadas pela equipe, isoladas por restaurante e não alteram gastos ou estoque', async () => {
+    const empresaId = ownerUser.empresaId;
+    const catalog = async (kind: string, name: string) => (await (await api('/catalog', owner, 'POST', { empresaId, kind, name, defaultUnit: 'kg' })).json()).id as string;
+    const merchantId = await catalog('merchant', 'Mercado da lista'), productId = await catalog('product', 'Produto da lista');
+    const send = (data: Record<string, unknown>, cookie = owner) => api('/shopping-lists', cookie, 'POST', { empresaId, ...data });
+    const ok = async (data: Record<string, unknown>, cookie = owner) => { const response = await send(data, cookie); assert.equal(response.status, 200, await response.clone().text()); return response.json(); };
+    const snapshot = async () => Promise.all(['expenses', 'expense_audit', 'inventory_products', 'inventory_movements'].map(table => query(fixture.pool, `SELECT * FROM ${table} ORDER BY 1,2`)));
+    const before = await snapshot();
+    assert.equal((await api('/shopping-lists')).status, 401);
+    assert.equal((await api('/shopping-lists', owner, 'POST', { empresaId, action: 'create', merchantId }, 'https://hostil.invalid')).status, 403);
+    assert.equal((await send({ action: 'create', merchantId }, other)).status, 409);
+    for (const invalid of [randomUUID(), productId, 'x', undefined]) assert.equal((await send({ action: 'create', merchantId: invalid })).status, 400);
+
+    const created = await ok({ action: 'create', merchantId, name: 'Semana' });
+    const listId = created.id;
+    assert.deepEqual(created.lists.map((list: { merchant: string; name: string; authorName: string }) => [list.merchant, list.name, list.authorName]), [['Mercado da lista', 'Semana', 'Dono']]);
+    for (const invalid of [{ quantity: '0' }, { quantity: '-1' }, { quantity: '1,2345' }, { unit: 'tonelada' }, { productId: merchantId }, { notes: 'x'.repeat(201) }]) {
+      assert.equal((await send({ action: 'add-item', listId, productId, quantity: '2', unit: 'kg', ...invalid })).status, 400, JSON.stringify(invalid));
+    }
+    const added = await ok({ action: 'add-item', listId, productId, quantity: '2,5', unit: 'kg', notes: 'Marca boa' }, employee);
+    const item = added.lists[0].items[0];
+    assert.deepEqual([item.name, item.quantity, item.unit, item.notes, item.checked], ['Produto da lista', 2.5, 'kg', 'Marca boa', false]);
+    assert.equal((await send({ action: 'add-item', listId, productId, quantity: '1', unit: 'kg' })).status, 400);
+
+    // Two people ticking at once keep a single state and the first author.
+    await ok({ action: 'check-item', listId, itemId: item.id, checked: true }, employee);
+    const again = await ok({ action: 'check-item', listId, itemId: item.id, checked: true });
+    assert.deepEqual([again.lists[0].items[0].checked, again.lists[0].items[0].checkedBy], [true, 'Funcionário']);
+    const unchecked = await ok({ action: 'check-item', listId, itemId: item.id, checked: false });
+    assert.deepEqual([unchecked.lists[0].items[0].checked, unchecked.lists[0].items[0].checkedBy], [false, null]);
+    const edited = await ok({ action: 'edit-item', listId, itemId: item.id, quantity: '3', unit: 'caixa', notes: '' });
+    assert.deepEqual([edited.lists[0].items[0].quantity, edited.lists[0].items[0].unit], [3, 'caixa']);
+
+    const otherUser = (await (await api('/private', other)).json()).user;
+    assert.deepEqual((await (await api('/shopping-lists', other)).json()).lists, []);
+    for (const action of [{ action: 'delete' }, { action: 'archive', archived: true }, { action: 'check-item', itemId: item.id, checked: true }]) {
+      assert.equal((await send({ ...action, listId, empresaId: otherUser.empresaId }, other)).status, 400);
+    }
+    const html = await (await fetch(`${origin}/dashboard/shopping?list=${listId}`, { headers: { Cookie: employee } })).text();
+    assert.ok(html.includes('Produto da lista')); assert.ok(html.includes('Falta comprar'));
+
+    assert.equal((await ok({ action: 'archive', listId, archived: true }, employee)).lists[0].archived, true);
+    assert.equal((await send({ action: 'check-item', listId, itemId: item.id, checked: true })).status, 400);
+    assert.equal((await ok({ action: 'archive', listId, archived: false })).lists[0].archived, false);
+    assert.equal((await send({ action: 'delete', listId }, employee)).status, 400);
+    assert.deepEqual((await ok({ action: 'delete', listId })).lists, []);
+    assert.equal((await query(fixture.pool, 'SELECT id FROM shopping_list_items')).length, 0);
+    assert.deepEqual(await snapshot(), before);
+    for (const [kind, id, previousName] of [['merchant', merchantId, 'Mercado da lista'], ['product', productId, 'Produto da lista']]) {
+      assert.equal((await api('/catalog', owner, 'DELETE', { empresaId, kind, id, previousName, confirm: true })).status, 200);
+    }
+  });
   await t.test('planilha soma valores por dia e categoria e respeita o restaurante ativo', async () => {
     const url = `${origin}/dashboard/sheet?${period}`;
     const response = await fetch(url, { headers: { Cookie: owner } });

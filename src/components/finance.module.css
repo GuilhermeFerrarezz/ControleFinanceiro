@@ -3,6 +3,8 @@
 .navigation a { display: inline-flex; align-items: center; gap: 9px; padding: 23px 0 19px; font-size: 15px; color: #7a856e; border-bottom: 3px solid transparent; white-space: nowrap; }
 .navigation a[aria-current='page'] { color: var(--green); border-color: var(--green); font-weight: 600; }
 .navigation a:hover { color: var(--green); }
+.betaTag { display: inline-block; vertical-align: middle; padding: 3px 7px; border-radius: 5px; background: #f9edcf; color: #7a5a1f; font-size: 11px; font-weight: 600; line-height: 1.3; letter-spacing: 0; }
+@media (max-width: 1440px) { .navigation { gap: 24px; } }
 .heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 25px; margin-bottom: 28px; }
 .heading h1 { font: 400 clamp(36px,3.5vw,49px)/1.16 Georgia,serif; letter-spacing: -1.8px; margin: 16px 0 12px; }
 .heading p { font-size: 16px; color: #74816b; line-height: 1.7; margin: 0; }

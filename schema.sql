@@ -349,4 +349,37 @@ DO $$ BEGIN
   END IF;
 END $$;
 
+-- Shopping lists are planning notes. They never reference expenses or inventory.
+CREATE TABLE IF NOT EXISTS shopping_lists (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    empresa_id UUID NOT NULL REFERENCES empresas(id) ON DELETE CASCADE,
+    merchant_id UUID NOT NULL,
+    name VARCHAR(120) NOT NULL DEFAULT '',
+    created_by UUID REFERENCES usuarios(id) ON DELETE SET NULL,
+    archived_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (empresa_id,id),
+    FOREIGN KEY (empresa_id,merchant_id) REFERENCES restaurant_catalog(empresa_id,id)
+);
+CREATE INDEX IF NOT EXISTS shopping_lists_merchant ON shopping_lists(empresa_id,merchant_id);
+CREATE INDEX IF NOT EXISTS shopping_lists_author ON shopping_lists(created_by);
+CREATE TABLE IF NOT EXISTS shopping_list_items (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    empresa_id UUID NOT NULL,
+    list_id UUID NOT NULL,
+    product_id UUID NOT NULL,
+    quantity NUMERIC(10,3) NOT NULL CHECK (quantity > 0 AND quantity <= 1000000),
+    unit TEXT NOT NULL CHECK (unit IN ('un','kg','g','L','ml','pacote','caixa')),
+    notes VARCHAR(200) NOT NULL DEFAULT '',
+    checked_at TIMESTAMPTZ,
+    checked_by UUID REFERENCES usuarios(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (list_id,product_id),
+    FOREIGN KEY (empresa_id,list_id) REFERENCES shopping_lists(empresa_id,id) ON DELETE CASCADE,
+    FOREIGN KEY (empresa_id,product_id) REFERENCES restaurant_catalog(empresa_id,id)
+);
+CREATE INDEX IF NOT EXISTS shopping_items_product ON shopping_list_items(empresa_id,product_id);
+CREATE INDEX IF NOT EXISTS shopping_items_checker ON shopping_list_items(checked_by);
+
 COMMIT;

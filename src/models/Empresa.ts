@@ -20,6 +20,7 @@ export async function updateEmpresa(id: string, nome: string, cnpj: string | nul
 export async function deleteEmpresa(id: string, client: Queryable) {
   // Remove children with restrictive FKs before cascading the catalog. All
   // statements share the caller's transaction, including the admin audit.
+  await client.query('DELETE FROM shopping_lists WHERE empresa_id=$1', [id]);
   await client.query('DELETE FROM inventory_movements WHERE empresa_id=$1', [id]);
   await client.query('DELETE FROM inventory_products WHERE empresa_id=$1', [id]);
   await client.query('DELETE FROM expense_audit WHERE empresa_id=$1', [id]);
