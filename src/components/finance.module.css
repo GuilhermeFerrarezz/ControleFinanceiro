@@ -379,3 +379,22 @@
   .expenseDialog .itemStock { grid-column: 1; }
   .expenseDialog .itemRemove { grid-column: 2; }
 }
+
+.revenueStats { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.sortButton { width: 100%; overflow-wrap: normal; display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
+.sortButton span { color: #8a9780; }.sortButton:hover span,.sortButton[data-active='true'] span { color: #1f4a35; }
+.sheetTable th:first-child .sortButton { justify-content: flex-start; }
+.sheetTable tfoot small { color: #506249; }
+.weekdays { list-style: none; margin: 18px 0 0; padding: 0; }
+.weekdays li { display: grid; grid-template-columns: 190px minmax(60px,1fr) 130px 190px; align-items: center; gap: 18px; padding: 11px 0; border-top: 1px solid #e6e9dd; font-size: 14px; }
+.weekdays i { height: 10px; border-radius: 5px; background: #edf0e4; overflow: hidden; }
+.weekdays b { display: block; height: 100%; border-radius: 5px; background: #406a4e; }
+.weekdays strong { text-align: right; font-weight: 600; }
+.weekdays small { color: #6e7e5e; font-size: 12px; }
+.weekdays span small { margin-left: 8px; font-weight: 600; color: #315c35; }
+@media (max-width: 850px) {
+  .revenueStats { grid-template-columns: minmax(0,1fr); }
+  .weekdays li { grid-template-columns: minmax(0,1fr) auto; gap: 6px 12px; }
+  .weekdays i { grid-column: 1 / -1; grid-row: 2; }
+  .weekdays li > small { grid-column: 1 / -1; }
+}

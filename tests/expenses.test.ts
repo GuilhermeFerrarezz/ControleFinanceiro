@@ -221,7 +221,7 @@ test('gastos, resumos e permissões por restaurante', { timeout: 180000 }, async
     assert.equal((await api('/revenue', owner, 'DELETE', { ...input, dineInMeals: 4, confirm: true })).status, 409);
     const page = await fetch(`${origin}/dashboard/revenue?${period}`, { headers: { Cookie: owner } });
     const html = await page.text();
-    for (const title of ['Evolução dos pedidos', 'Evolução dos marmitex delivery', 'Evolução das refeições no restaurante', 'Total antigo sem divisão']) assert.ok(html.includes(title));
+    for (const title of ['Evolução dos pedidos', 'Evolução dos marmitex delivery', 'Evolução das refeições no restaurante', 'Total antigo sem divisão', 'Total do período', 'Média por dia', 'Ticket médio', 'Média por dia da semana']) assert.ok(html.includes(title));
     assert.match(html, /Marmitex delivery de [^"]+Total de 7\./);
     assert.match(html, /Refeições no restaurante de [^"]+Total de 5\./);
     const workbook = new ExcelJS.Workbook();

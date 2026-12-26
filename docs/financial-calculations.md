@@ -50,6 +50,18 @@ dados sintéticos; não reconcilia os lançamentos reais com extratos ou documen
 - Séries mensais e anuais respeitam os limites exatos das datas selecionadas;
   cobertura de faturamento conta somente dias dentro desses limites.
 
+## Médias e comparação do faturamento
+
+- Média diária de faturamento ou pedidos = total / dias corridos do período.
+  Dias futuros não entram, a menos que já tenham faturamento registrado.
+- Ticket médio = faturamento / pedidos, somente nos dias com pedidos informados.
+- Um período dentro de um mês, desde o dia 1, é comparado aos mesmos dias do
+  mês anterior; mês completo, ao mês anterior completo. Um período iniciado em
+  1º de janeiro é comparado às mesmas datas do ano anterior. Os demais usam a
+  mesma quantidade de dias imediatamente antes.
+- A média por dia da semana divide somente pelos dias registrados; os pedidos,
+  somente pelos dias em que foram informados.
+
 ## Exportações e consistência
 
 - Painel, planilha e PDF usam dados de uma transação somente de leitura

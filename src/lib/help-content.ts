@@ -179,6 +179,7 @@ export const HELP_TOPICS: HelpTopic[] = [
   { id: 'charts', group: 'analysis', title: 'Como usar os gráficos e entender as lacunas?',
     summary: 'A escala acompanha o período selecionado; os valores também ficam disponíveis para consulta em tabela.',
     steps: ['Em Faturamento, acompanhe os gráficos de reais, pedidos, marmitex delivery e refeições no restaurante.',
+      'Os cartões mostram o ticket médio (valor por pedido) e a comparação com o período anterior. O final da tabela Faturamento registrado traz o total e a média por dia do período. Clique na seta ao lado do nome de uma coluna para ordenar; clique de novo para inverter. Média por dia da semana mostra os dias que mais vendem.',
       'Passe o mouse ou toque sobre os pontos para consultar os valores. Nos gráficos com Ver valores por dia, mês ou ano, abra essa opção para ler a tabela.',
       'Períodos de até 90 dias são agrupados por dia; períodos maiores, até cinco anos, por mês; acima disso, por ano.',
       'Uma lacuna em faturamento ou em uma quantidade significa ausência daquele dado. Zero informado é um valor válido. No histórico de preço, lacuna indica período sem compra comparável.'],
