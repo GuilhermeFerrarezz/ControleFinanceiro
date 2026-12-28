@@ -12,8 +12,8 @@ import { MAX_REVENUE_COUNT } from '@/src/lib/revenue-counts';
 
 const PAGE_SIZE = 31;
 
-export default function RevenueEditor({ empresaId, today, rows, periodDays, canEdit }: {
-  empresaId: string; today: string; rows: DailyRevenue[]; periodDays: number; canEdit: boolean;
+export default function RevenueEditor({ empresaId, today, rows, canEdit }: {
+  empresaId: string; today: string; rows: DailyRevenue[]; canEdit: boolean;
 }) {
   const router = useRouter();
   const [date, setDate] = useState(today);
@@ -129,7 +129,8 @@ export default function RevenueEditor({ empresaId, today, rows, periodDays, canE
       </button></th>;
   };
   const quantity = (value: number | null) => value?.toLocaleString('pt-BR') ?? 'Não informado';
-  const daily = (value: number | null) => quantity(value === null ? null : averageCount(value, periodDays));
+  const ticket = (row: DailyRevenue) => { const cents = averageTicket([row]); return cents === null ? '—' : money(cents); };
+  const daily = (value: number | null) => value === null ? 'Não informado' : totals.openDays ? quantity(averageCount(value, totals.openDays)) : '—';
 
   return <>
     {canEdit && <section className={styles.filtersCard} aria-label="Registrar faturamento diário">
@@ -164,7 +165,7 @@ export default function RevenueEditor({ empresaId, today, rows, periodDays, canE
         <thead><tr>{sortHeader('date', 'Data')}{sortHeader('totalCents', 'Faturamento')}{sortHeader('deliveryMeals', 'Marmitex delivery')}{sortHeader('dineInMeals', 'Refeições no restaurante')}{hasLegacyMeals && sortHeader('mealsSold', 'Total antigo sem divisão')}{sortHeader('orderCount', 'Pedidos')}{sortHeader('ticket', 'Ticket médio')}{canEdit && <th scope="col">Ações</th>}</tr></thead>
         <tbody>{visibleRows.map(row => <tr key={row.date}>
           <th scope="row">{displayDate(row.date)}{row.isDemo && <small className={styles.demoBadge}>Contém exemplos</small>}</th><td>{money(row.totalCents)}</td>
-          <td>{row.deliveryMeals?.toLocaleString('pt-BR') ?? 'Não informado'}</td><td>{row.dineInMeals?.toLocaleString('pt-BR') ?? 'Não informado'}</td>{hasLegacyMeals && <td>{row.mealsSold?.toLocaleString('pt-BR') ?? '—'}</td>}<td>{row.orderCount?.toLocaleString('pt-BR') ?? 'Não informado'}</td><td>{row.orderCount ? money(averageTicket([row])!) : '—'}</td>
+          <td>{row.deliveryMeals?.toLocaleString('pt-BR') ?? 'Não informado'}</td><td>{row.dineInMeals?.toLocaleString('pt-BR') ?? 'Não informado'}</td>{hasLegacyMeals && <td>{row.mealsSold?.toLocaleString('pt-BR') ?? '—'}</td>}<td>{row.orderCount?.toLocaleString('pt-BR') ?? 'Não informado'}</td><td>{ticket(row)}</td>
           {canEdit && <td><div className={styles.rowActions}>
             <button className={styles.textButton} type="button" disabled={busy} onClick={() => { chooseDate(row.date); amountInput.current?.focus(); }}>Editar</button>
             <button className={styles.textButton} type="button" disabled={busy} aria-label={`Excluir faturamento de ${displayDate(row.date)}`}
@@ -175,15 +176,14 @@ export default function RevenueEditor({ empresaId, today, rows, periodDays, canE
           <tr><th scope="row">Total do período</th><td>{money(totals.totalCents)}</td>
             <td>{quantity(totals.deliveryMeals)}</td><td>{quantity(totals.dineInMeals)}</td>{hasLegacyMeals && <td>{quantity(totals.mealsSold)}</td>}
             <td>{quantity(totals.orders)}</td><td>{totals.ticketCents === null ? '—' : money(totals.ticketCents)}</td>{canEdit && <td />}</tr>
-          <tr><th scope="row">Média por dia<small>Total ÷ {periodDays} {periodDays === 1 ? 'dia' : 'dias'}</small></th><td>{money(averageCents(totals.totalCents, periodDays))}</td>
+          <tr><th scope="row">Média por dia<small>{totals.openDays ? `Total ÷ ${totals.openDays} ${totals.openDays === 1 ? 'dia aberto' : 'dias abertos'}` : 'Nenhum dia aberto'}</small></th><td>{totals.openDays ? money(averageCents(totals.totalCents, totals.openDays)) : '—'}</td>
             <td>{daily(totals.deliveryMeals)}</td><td>{daily(totals.dineInMeals)}</td>{hasLegacyMeals && <td>{daily(totals.mealsSold)}</td>}
             <td>{daily(totals.orders)}</td><td>—</td>{canEdit && <td />}</tr>
         </tfoot>}
       </table>
       {!rows.length && <p className={styles.sheetCaption}>Nenhum dia registrado neste período.</p>}
     </div>
-    {rows.length > 0 && <p className={styles.financeCoverage}>O total e a média consideram todo o período, não só os dias desta página.
-      {rows.length < periodDays && ` Contando só os ${rows.length} dias registrados, a média de faturamento é ${money(averageCents(totals.totalCents, rows.length))}.`}</p>}
+    {rows.length > 0 && <p className={styles.financeCoverage}>O total e a média consideram todo o período, não só os dias desta página. Dias com faturamento zero ou sem registro contam como fechados e não entram na média.</p>}
     {pages > 1 && <nav className={styles.pagination} aria-label="Páginas do faturamento">
       <span>Página {page} de {pages}</span>
       <div>

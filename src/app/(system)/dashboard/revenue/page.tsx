@@ -45,7 +45,7 @@ export default async function RevenuePage({ searchParams }: {
   const rows = await listRevenue(user.empresaId, period);
   const elapsed = elapsedPeriod(rows, period, todayInSaoPaulo());
   const previous = previousPeriod(elapsed);
-  const insights = revenueInsights(rows, await listRevenue(user.empresaId, previous), elapsed);
+  const insights = revenueInsights(rows, await listRevenue(user.empresaId, previous));
   const totalCents = sumCents(rows.map(row => row.totalCents));
   const trend = buildExpenseSeries(rows, period.start, period.end);
   const coverage = buildExpenseSeries(rows.map(row => ({ ...row, totalCents: 1 })), period.start, period.end);
@@ -76,30 +76,30 @@ export default async function RevenuePage({ searchParams }: {
         </form>
       </PeriodFilters>
       <div className={styles.periodLine}>
-        <span>{rows.length} dias registrados · Total informado: {money(totalCents)}</span>
+        <span>{insights.openDays} {insights.openDays === 1 ? 'dia aberto' : 'dias abertos'} · Total informado: {money(totalCents)}</span>
         <a className={styles.textButton} href={`/api/v1/revenue?${dates}&expectedEmpresaId=${user.empresaId}`}>Exportar faturamento CSV</a>
       </div>
-      <p className={styles.financeCoverage}>{rows.length} de {daysBetween(period.start, period.end)} dias com faturamento informado. Dias sem registro aparecem como lacunas no gráfico.</p>
+      <p className={styles.financeCoverage}>{insights.openDays} de {daysBetween(period.start, period.end)} dias com faturamento. Dias com faturamento zero contam como fechados; dias sem registro aparecem como lacunas no gráfico.</p>
       <div className={styles.periodLine}>
-        {quantities.map(metric => <span key={metric.key}>{metric.label}: {metric.recordedDays ? metric.total.toLocaleString('pt-BR') : 'Não informado'} · {metric.recordedDays} dias informados</span>)}
+        {quantities.map(metric => <span key={metric.key}>{metric.label}: {metric.recordedDays ? metric.total.toLocaleString('pt-BR') : 'Não informado'} · {metric.openDays} {metric.openDays === 1 ? 'dia aberto informado' : 'dias abertos informados'}</span>)}
       </div>
       {rows.some(row => row.mealsSold != null) && <p className={styles.financeCoverage}>Os totais antigos sem divisão foram preservados na tabela. Preencha delivery e restaurante ao editar esses dias para incluí-los nos novos gráficos.</p>}
       <RevenueInsights insights={insights} previousPeriod={previous} />
       <MoneyTrendChart titleId="revenue-trend-title" title="O ritmo do faturamento" metric="Faturamento"
         emptyTitle="Seu gráfico começa no primeiro registro." peakLabel="Dia de maior faturamento" daysLabel="Dias com faturamento"
         series={series} interval={trend.seriesInterval} start={period.start} end={period.end}
-        totalCents={totalCents} peak={peak} recordedDays={rows.length} hasRecords={rows.length > 0} showZeros
+        totalCents={totalCents} peak={peak} recordedDays={insights.openDays} hasRecords={rows.length > 0} showZeros
         className={`${styles.chartCard} ${styles.revenueTrend}`} />
       <WeekdayAverages weekdays={weekdayAverages(rows)} />
       <div className={styles.quantityCharts}>
         {quantities.map(metric => <MoneyTrendChart key={metric.key} titleId={`revenue-${metric.key}-title`}
           title={metric.title} metric={metric.label} valueFormat="count"
-          emptyTitle="Informe as quantidades para começar." peakLabel="Dia com maior quantidade" daysLabel="Dias com quantidade informada"
+          emptyTitle="Informe as quantidades para começar." peakLabel="Dia com maior quantidade" daysLabel="Dias abertos com quantidade informada"
           series={metric.series} interval={metric.interval} start={period.start} end={period.end}
-          totalCents={metric.total} peak={metric.peak} recordedDays={metric.recordedDays} hasRecords={metric.recordedDays > 0} showZeros
+          totalCents={metric.total} peak={metric.peak} recordedDays={metric.openDays} hasRecords={metric.recordedDays > 0} showZeros
           className={`${styles.chartCard} ${styles.quantityTrend}`} />)}
       </div>
-      <RevenueEditor key={user.empresaId} empresaId={user.empresaId} today={todayInSaoPaulo()} rows={rows} periodDays={insights.days} canEdit={user.role === 'owner'} />
+      <RevenueEditor key={user.empresaId} empresaId={user.empresaId} today={todayInSaoPaulo()} rows={rows} canEdit={user.role === 'owner'} />
     </main>
   </>;
 }

@@ -13,6 +13,7 @@ test('gráficos separam delivery e restaurante, preservam zero e deixam lacunas 
   assert.deepEqual(delivery.series.map(row => row.totalCents), [8, 0, null, null]);
   assert.equal(delivery.total, 8);
   assert.equal(delivery.recordedDays, 2);
+  assert.equal(delivery.openDays, 1); // 2026-11-02 has zero revenue: closed
   assert.deepEqual(delivery.peak, { date: '2026-11-01', totalCents: 8 });
   const restaurant = revenueCountSeries(rows, 'dineInMeals', '2026-11-01', '2026-11-04');
   assert.deepEqual(restaurant.series.map(row => row.totalCents), [12, null, null, null]);

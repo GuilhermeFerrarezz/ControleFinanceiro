@@ -4,6 +4,9 @@ import { addDays, daysBetween, type DailyRevenue } from './expense-shared';
 type Period = { start: string; end: string };
 const lastDayOfMonth = (year: number, month: number) => new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
 
+/** Zero revenue, like a missing record, means the restaurant did not open. Averages use only open days. */
+export const openDays = (rows: DailyRevenue[]) => rows.filter(row => row.totalCents > 0);
+
 /** Ignores days that have not happened yet, unless they already have revenue. */
 export function elapsedPeriod(rows: DailyRevenue[], { start, end }: Period, today: string): Period {
   const reached = rows.reduce((last, row) => row.date > last ? row.date : last, today < start ? start : today);
@@ -35,7 +38,7 @@ export const averageCount = (total: number, days: number) => averageCents(total 
 
 export function averageTicket(rows: DailyRevenue[]): number | null {
   // Revenue from days without an order count would inflate the ticket.
-  const counted = rows.filter(row => row.orderCount != null);
+  const counted = openDays(rows).filter(row => row.orderCount != null);
   const orders = sumCents(counted.map(row => row.orderCount!));
   return orders ? averageCents(sumCents(counted.map(row => row.totalCents)), orders) : null;
 }
@@ -47,16 +50,16 @@ export function revenueTotals(rows: DailyRevenue[]) {
     return values.length ? sumCents(values) : null;
   };
   return {
-    totalCents: sumCents(rows.map(row => row.totalCents)), recordedDays: rows.length, orders: quantity('orderCount'),
+    totalCents: sumCents(rows.map(row => row.totalCents)), recordedDays: rows.length, openDays: openDays(rows).length, orders: quantity('orderCount'),
     orderDays: rows.filter(row => row.orderCount != null).length, ticketCents: averageTicket(rows),
     deliveryMeals: quantity('deliveryMeals'), dineInMeals: quantity('dineInMeals'), mealsSold: quantity('mealsSold'),
   };
 }
 
-export function revenueInsights(rows: DailyRevenue[], previousRows: DailyRevenue[], period: Period) {
+export function revenueInsights(rows: DailyRevenue[], previousRows: DailyRevenue[]) {
   const current = revenueTotals(rows), previous = revenueTotals(previousRows);
   return {
-    days: daysBetween(period.start, period.end), ticketCents: current.ticketCents,
+    openDays: current.openDays, ticketCents: current.ticketCents,
     previous: { ...previous, orders: previous.orders ?? 0 },
     revenueChange: current.recordedDays ? changePercent(current.totalCents, previous.totalCents) : null,
     ordersChange: current.orders === null ? null : changePercent(current.orders, previous.orders ?? 0),
@@ -66,13 +69,14 @@ export function revenueInsights(rows: DailyRevenue[], previousRows: DailyRevenue
 
 const WEEKDAYS = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
 
-/** Monday to Sunday. Averages use only recorded days, so a missing record does not count as zero. */
+/** Monday to Sunday. Averages use only open days. */
 export function weekdayAverages(rows: DailyRevenue[]) {
   return [1, 2, 3, 4, 5, 6, 0].map(weekday => {
-    const { totalCents, recordedDays, orders, orderDays } = revenueTotals(rows.filter(row => new Date(`${row.date}T12:00:00Z`).getUTCDay() === weekday));
+    const recorded = rows.filter(row => new Date(`${row.date}T12:00:00Z`).getUTCDay() === weekday);
+    const { totalCents, openDays: days, orders, orderDays } = revenueTotals(openDays(recorded));
     return {
-      label: WEEKDAYS[weekday], days: recordedDays,
-      averageCents: recordedDays ? averageCents(totalCents, recordedDays) : null,
+      label: WEEKDAYS[weekday], days, closed: !days && recorded.length > 0,
+      averageCents: days ? averageCents(totalCents, days) : null,
       averageOrders: orders !== null ? averageCount(orders, orderDays) : null,
     };
   });

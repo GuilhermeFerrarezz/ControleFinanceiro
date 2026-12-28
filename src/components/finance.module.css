@@ -386,7 +386,7 @@
 .sheetTable th:first-child .sortButton { justify-content: flex-start; }
 .sheetTable tfoot small { color: #506249; }
 .weekdays { list-style: none; margin: 18px 0 0; padding: 0; }
-.weekdays li { display: grid; grid-template-columns: 190px minmax(60px,1fr) 130px 190px; align-items: center; gap: 18px; padding: 11px 0; border-top: 1px solid #e6e9dd; font-size: 14px; }
+.weekdays li { display: grid; grid-template-columns: 190px minmax(60px,1fr) 130px 240px; align-items: center; gap: 18px; padding: 11px 0; border-top: 1px solid #e6e9dd; font-size: 14px; }
 .weekdays i { height: 10px; border-radius: 5px; background: #edf0e4; overflow: hidden; }
 .weekdays b { display: block; height: 100%; border-radius: 5px; background: #406a4e; }
 .weekdays strong { text-align: right; font-weight: 600; }

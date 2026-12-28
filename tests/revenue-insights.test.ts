@@ -5,26 +5,36 @@ import { averageCount, averageTicket, elapsedPeriod, previousPeriod, revenueInsi
 
 const range = (start: string, end: string) => ({ start, end });
 
-test('totais e médias dividem pelo período e o ticket ignora dias sem pedidos', () => {
+test('totais e ticket ignoram dias sem pedidos informados', () => {
   const rows = [
     { date: '2026-11-02', totalCents: 1_500_000, orderCount: 300, deliveryMeals: 0 },
     { date: '2026-11-03', totalCents: 500_000, orderCount: null },
   ];
   const totals = revenueTotals(rows);
   assert.deepEqual([totals.totalCents, totals.orders, totals.deliveryMeals, totals.dineInMeals], [2_000_000, 300, 0, null]);
-  const result = revenueInsights(rows, [{ date: '2026-10-05', totalCents: 1_600_000, orderCount: 400 }], range('2026-11-01', '2026-11-30'));
-  assert.equal(averageCents(totals.totalCents, result.days), 66_667); // R$ 20.000,00 / 30
-  assert.equal(averageCount(totals.orders!, result.days), 10);
+  const result = revenueInsights(rows, [{ date: '2026-10-05', totalCents: 1_600_000, orderCount: 400 }]);
   assert.equal(averageCount(100, 3), 33.3);
   assert.equal(result.ticketCents, 5000);
   assert.deepEqual([result.revenueChange, result.ordersChange, result.ticketChange], ['25', '-25', '25']);
 });
 
 test('indicadores ficam vazios sem registros, sem pedidos ou sem base anterior', () => {
-  const empty = revenueInsights([], [], range('2026-11-01', '2026-11-30'));
+  const empty = revenueInsights([], []);
   assert.deepEqual([empty.ticketCents, empty.revenueChange, empty.ordersChange, empty.ticketChange], [null, null, null, null]);
   assert.equal(revenueTotals([{ date: '2026-11-01', totalCents: 0, orderCount: 0 }]).ticketCents, null);
   assert.equal(averageTicket([{ date: '2026-11-01', totalCents: 1000 }]), null);
+});
+
+test('médias dividem só pelos dias abertos, sem contar faturamento zero ou ausente', () => {
+  // 21 open days out of 30: 4 recorded as zero and 5 without a record.
+  const rows = Array.from({ length: 25 }, (_, index) => ({
+    date: `2026-11-${String(index + 1).padStart(2, '0')}`, totalCents: index < 21 ? 100_000 : 0, orderCount: index < 21 ? 40 : 0,
+  }));
+  const totals = revenueTotals(rows);
+  assert.deepEqual([totals.recordedDays, totals.openDays], [25, 21]);
+  assert.equal(averageCents(totals.totalCents, totals.openDays), 100_000);
+  assert.equal(averageCount(totals.orders!, totals.openDays), 40);
+  assert.equal(revenueTotals([{ date: '2026-11-01', totalCents: 0, orderCount: 3 }]).ticketCents, null);
 });
 
 test('dias futuros não reduzem a média, exceto quando já têm faturamento', () => {
@@ -48,15 +58,16 @@ test('período anterior respeita meses, anos e intervalos livres', () => {
   for (const [start, end, previousStart, previousEnd] of cases) assert.deepEqual(previousPeriod(range(start, end)), range(previousStart, previousEnd));
 });
 
-test('média por dia da semana usa só dias registrados e começa na segunda-feira', () => {
+test('média por dia da semana usa só dias abertos e começa na segunda-feira', () => {
   const days = weekdayAverages([
     { date: '2026-11-02', totalCents: 10000, orderCount: 5 }, // Monday
     { date: '2026-11-09', totalCents: 20000 },
+    { date: '2026-11-16', totalCents: 0, orderCount: 0 },
     { date: '2026-11-08', totalCents: 0, orderCount: 0 }, // Sunday
   ]);
-  assert.deepEqual(days[0], { label: 'Segunda-feira', days: 2, averageCents: 15000, averageOrders: 5 });
-  assert.deepEqual(days[1], { label: 'Terça-feira', days: 0, averageCents: null, averageOrders: null });
-  assert.deepEqual(days[6], { label: 'Domingo', days: 1, averageCents: 0, averageOrders: 0 });
+  assert.deepEqual(days[0], { label: 'Segunda-feira', days: 2, closed: false, averageCents: 15000, averageOrders: 5 });
+  assert.deepEqual(days[1], { label: 'Terça-feira', days: 0, closed: false, averageCents: null, averageOrders: null });
+  assert.deepEqual(days[6], { label: 'Domingo', days: 0, closed: true, averageCents: null, averageOrders: null });
 });
 
 test('tabela ordena por qualquer métrica e deixa dias sem o dado no final', () => {

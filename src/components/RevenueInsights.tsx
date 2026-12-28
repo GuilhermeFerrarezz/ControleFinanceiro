@@ -28,9 +28,9 @@ export default function RevenueInsights({ insights, previousPeriod }: {
       <strong>{insights.ticketCents === null ? '—' : money(insights.ticketCents)}</strong>
       <small>{insights.ticketCents === null ? 'Informe o número de pedidos para calcular' : `Valor médio por pedido · ${change(insights.ticketChange)}`}</small></article>
     <ChangeCard icon="chart" label="Faturamento comparado ao anterior" value={insights.revenueChange}
-      before={previous.recordedDays ? `Antes: ${money(previous.totalCents)}, ${dates} (${plural(previous.recordedDays, 'dia registrado', 'dias registrados')})` : `Sem faturamento de ${dates}`} />
+      before={previous.recordedDays ? `Antes: ${money(previous.totalCents)}, ${dates} (${plural(previous.openDays, 'dia aberto', 'dias abertos')})` : `Sem faturamento de ${dates}`} />
     <ChangeCard icon="receipt" label="Pedidos comparados ao anterior" value={insights.ordersChange}
-      before={previous.orderDays ? `Antes: ${plural(previous.orders, 'pedido', 'pedidos')}, ${dates} (${plural(previous.orderDays, 'dia informado', 'dias informados')})` : `Sem pedidos informados de ${dates}`} />
+      before={previous.orderDays ? `Antes: ${plural(previous.orders, 'pedido', 'pedidos')}, ${dates}` : `Sem pedidos informados de ${dates}`} />
   </section>;
 }
 
@@ -40,13 +40,13 @@ export function WeekdayAverages({ weekdays }: { weekdays: ReturnType<typeof week
   if (!averages.length) return null;
   return <section className={`${styles.chartCard} ${styles.revenueTrend}`} aria-labelledby="revenue-weekdays-title">
     <div className={styles.cardHeading}><div><h2 id="revenue-weekdays-title">Média por dia da semana</h2>
-      <p>Considera só os dias com faturamento registrado.</p></div></div>
+      <p>Considera só os dias em que o restaurante abriu, com faturamento acima de zero.</p></div></div>
     <ul className={styles.weekdays}>{weekdays.map(day => <li key={day.label}>
       <span>{day.label}{averages.length > 1 && highest !== lowest && day.averageCents === highest && <small>Maior média</small>}
         {averages.length > 1 && highest !== lowest && day.averageCents === lowest && <small>Menor média</small>}</span>
       <i aria-hidden="true"><b style={{ width: `${highest && day.averageCents ? day.averageCents / highest * 100 : 0}%` }} /></i>
-      <strong>{day.averageCents === null ? 'Sem registro' : money(day.averageCents)}</strong>
-      <small>{day.days > 0 && plural(day.days, 'dia', 'dias')}{day.averageOrders !== null && ` · ${plural(day.averageOrders, 'pedido', 'pedidos')} por dia`}</small>
+      <strong>{day.averageCents === null ? (day.closed ? 'Fechado' : 'Sem registro') : money(day.averageCents)}</strong>
+      <small>{day.days > 0 && plural(day.days, 'dia aberto', 'dias abertos')}{day.averageOrders !== null && ` · ${plural(day.averageOrders, 'pedido', 'pedidos')} por dia`}</small>
     </li>)}</ul>
   </section>;
 }
