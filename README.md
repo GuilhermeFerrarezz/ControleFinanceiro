@@ -107,6 +107,8 @@ Use **Importar gastos CSV** para baixar um modelo, escolher seu arquivo e confer
 
 Na aba **Faturamento**, o dono informa a soma dos pedidos de cada dia. O CSV de faturamento usa uma linha por data, com as colunas Data e Faturamento. A importação preserva valores já cadastrados e a edição manual permite corrigi-los. A aba **Lucro**, a planilha, o Excel e o PDF comparam o faturamento informado com todos os gastos do período. Dias sem faturamento cadastrado ficam em branco na comparação diária e tornam o resultado do período parcial.
 
+A aba **Simulador** mostra quanto cada categoria representa do faturamento e recalcula as porcentagens para um faturamento maior ou menor, sem gravar a simulação. As categorias já vêm separadas em mão de obra, material e outros gastos pelo nome, e a equipe pode mudar essa escolha. Execute `npm run db:migrate` antes de publicar esta versão, pois essa escolha usa a tabela `category_cost_types`.
+
 O botão **Gerar PDF** baixa um resumo do período e dos filtros aplicados, com totais, pagamentos, evolução dos gastos e distribuição por categoria. Não há limite de 366 dias para consultar o painel: use **Todo o período** ou defina as datas. Os gráficos usam dias, meses ou anos conforme o intervalo para manter a leitura simples.
 
 

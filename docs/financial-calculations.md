@@ -64,6 +64,17 @@ dados sintéticos; não reconcilia os lançamentos reais com extratos ou documen
 - A média por dia da semana divide somente pelos dias abertos; os pedidos,
   somente pelos dias abertos em que foram informados.
 
+## Gastos sobre o faturamento
+
+- Participação = gastos ativos da categoria (pagos e a pagar) / faturamento
+  informado no período. Sem faturamento positivo, não há porcentagem.
+- A aba Simulador troca somente o faturamento, no navegador; os gastos ficam
+  iguais e a simulação não é gravada. A diferença é exibida em pontos percentuais.
+- Custo de mão de obra e custo de material somam as categorias que a equipe
+  classificou em `category_cost_types`. Sem escolha salva, vale o tipo sugerido
+  pelo nome da categoria (`defaultCostType`). As demais ficam em Outros gastos; os
+  três grupos somam o total de gastos.
+
 ## Exportações e consistência
 
 - Painel, planilha e PDF usam dados de uma transação somente de leitura

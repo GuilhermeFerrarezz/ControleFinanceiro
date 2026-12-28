@@ -127,7 +127,7 @@ test('schema e autenticação HTTP com PostgreSQL isolado', { timeout: 180_000 }
       }
     }
     assert.ok(checked >= 50, `Matriz incompleta: ${checked} verificações`);
-    for (const page of ['home', 'dashboard', 'dashboard/team', 'dashboard/restaurant', 'dashboard/catalog', 'dashboard/inventory', 'dashboard/expenses', 'dashboard/revenue', 'dashboard/sheet', 'dashboard/profit', 'dashboard/help']) {
+    for (const page of ['home', 'dashboard', 'dashboard/team', 'dashboard/restaurant', 'dashboard/catalog', 'dashboard/inventory', 'dashboard/expenses', 'dashboard/revenue', 'dashboard/sheet', 'dashboard/profit', 'dashboard/simulator', 'dashboard/help']) {
       const response = await fetch(`${origin}/${page}`, { redirect: 'manual' });
       assert.equal(response.status, 307); assert.match(response.headers.get('location') || '', /\/login$/);
     }

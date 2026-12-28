@@ -398,3 +398,31 @@
   .weekdays i { grid-column: 1 / -1; grid-row: 2; }
   .weekdays li > small { grid-column: 1 / -1; }
 }
+
+@media (max-width: 1440px) { .navigation { gap: 24px; } }
+.simulator { margin-block: 18px 22px; }
+.simulator h2 { font-size: 19px; font-weight: 600; margin: 0 0 8px; }
+.simulator p { margin: 0 0 14px; }
+.simulatorControls { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 18px; margin-bottom: 14px; }
+.simulatorControls .filterField { flex: 0 1 230px; }
+.simulatorControls > button { min-height: 48px; }
+.simulatorSlider { flex: 1 1 320px; display: flex; align-items: center; gap: 12px; min-height: 48px; min-width: 0; }
+.simulatorSlider input { flex: 1; min-width: 0; accent-color: #406a4e; }
+.simulatorSlider button { width: 44px; height: 44px; flex: none; border: 1px solid #dbe0d0; border-radius: 7px; background: #f5f7ef; color: var(--green); font-size: 20px; }
+.simulatorSlider button:disabled { opacity: .5; }
+.simulatorSlider output { width: 56px; flex: none; text-align: right; font-weight: 600; }
+.shareTable th:first-child { white-space: normal; }
+.sheetTable .shareGroup th:first-child, .sheetTable tbody .shareGroup td { background: #e3eadb; font-weight: 700; }
+.costTypes { margin-bottom: 22px; }
+.costTypes summary { cursor: pointer; font-weight: 600; color: #315c35; }
+.costTypes > p { font-size: 13px; color: #506249; margin: 10px 0 16px; }
+.costTypes > div { display: grid; grid-template-columns: repeat(auto-fill,minmax(290px,1fr)); gap: 10px 26px; }
+.costTypes label { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; min-width: 0; }
+.costTypes label span { overflow-wrap: anywhere; min-width: 0; }
+.costTypes select { flex: none; width: 150px; min-height: 44px; padding: 8px 10px; border: 1px solid #dbe0d0; border-radius: 7px; background: #fffefa; color: var(--ink); font-size: 14px; }
+.shareTable i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 9px; }
+@media (max-width: 600px) {
+  .shareTable th, .shareTable td { padding: 10px 8px; font-size: 13px; }
+  .shareTable thead th { min-width: 0; overflow-wrap: normal; }
+  .simulatorControls .filterField { flex-basis: 100%; }
+}

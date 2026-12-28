@@ -194,6 +194,32 @@ test('gastos, resumos e permissões por restaurante', { timeout: 180000 }, async
     assert.equal(revenue.getCell('B3').value, 0);
     const sheet = await fetch(`${origin}/dashboard/sheet?${period}`, { headers: { Cookie: owner } });
     assert.match(await sheet.text(), /<td>R\$\s200,00<\/td><td>R\$\s24,10<\/td><\/tr><\/tfoot>/);
+    const simulator = await (await fetch(`${origin}/dashboard/simulator?${period}`, { headers: { Cookie: owner } })).text();
+    // R$ 175,90 in expenses over R$ 200,00 in revenue.
+    assert.match(simulator, /Total de gastos<small>R\$\s175,90<\/small><\/th><td>88%<\/td>/);
+    // Before any choice, the defaults already separate the categories.
+    const defaults = await (await fetch(`${origin}/dashboard/simulator?${period}`, { headers: { Cookie: owner } })).text();
+    assert.match(defaults, /Material<small>R\$/);
+    const setType = (data: Record<string, unknown>, cookie = owner, from?: string) => api('/cost-types', cookie, 'POST', { empresaId, category: 'alimentos', costType: 'material', ...data }, from);
+    assert.equal((await setType({}, '')).status, 401);
+    assert.equal((await setType({}, owner, 'https://hostil.invalid')).status, 403);
+    assert.equal((await setType({}, other)).status, 409);
+    for (const invalid of [{ costType: 'fixo' }, { costType: null }, { costType: undefined }, { category: randomUUID() }, { category: null }]) assert.equal((await setType(invalid)).status, 400);
+    assert.equal((await setType({ costType: 'labor' }, employee)).status, 200);
+    assert.equal((await setType({})).status, 200);
+    assert.equal((await setType({ category: 'funcionarios', costType: 'labor' })).status, 200);
+    const types = () => query(fixture.pool, 'SELECT category,cost_type FROM category_cost_types WHERE empresa_id=$1 ORDER BY category', [empresaId]);
+    assert.deepEqual(await types(), [{ category: 'alimentos', cost_type: 'material' }, { category: 'funcionarios', cost_type: 'labor' }]);
+    const grouped = await (await fetch(`${origin}/dashboard/simulator?${period}`, { headers: { Cookie: employee } })).text();
+    assert.match(grouped, /Custo de (<!-- -->)?material/); assert.match(grouped, /Material<small>R\$/);
+    assert.equal((await setType({ costType: 'other' })).status, 200);
+    assert.equal((await setType({ category: 'funcionarios', costType: 'other' })).status, 200);
+    assert.deepEqual((await types()).map(row => row.cost_type), ['other', 'other']);
+    // A saved "other" must win over the default suggested by the category name.
+    const allOther = await (await fetch(`${origin}/dashboard/simulator?${period}`, { headers: { Cookie: owner } })).text();
+    assert.doesNotMatch(allOther, /(Material|Mão de obra)<small>R\$/);
+    const otherSimulator = await (await fetch(`${origin}/dashboard/simulator?${period}`, { headers: { Cookie: other } })).text();
+    assert.ok(otherSimulator.includes('Nenhum gasto registrado neste período.'));
     const deletion = { empresaId, date: input.date, totalCents: 20000, confirm: true };
     assert.equal((await api('/revenue', employee, 'DELETE', deletion)).status, 403);
     assert.equal((await api('/revenue', other, 'DELETE', deletion)).status, 409);

@@ -349,4 +349,12 @@ DO $$ BEGIN
   END IF;
 END $$;
 
+-- Choices that replace the default cost type of a category in the simulator.
+CREATE TABLE IF NOT EXISTS category_cost_types (
+    empresa_id UUID NOT NULL REFERENCES empresas(id) ON DELETE CASCADE,
+    category TEXT NOT NULL,
+    cost_type TEXT NOT NULL CHECK (cost_type IN ('labor','material','other')),
+    PRIMARY KEY (empresa_id,category)
+);
+
 COMMIT;
